@@ -221,6 +221,8 @@ node_modules/
 out/
 .vercel/
 *.tsbuildinfo
+frontend/playwright-report/
+frontend/test-results/
 
 # Project data and local outputs
 data/raw/*
@@ -249,3 +251,7 @@ job/
 
 # Hide root-level AI scratch/spec notes
 /ai_*.md
+
+# Local scratch files
+/test.txt
+/frontend/fix.js
