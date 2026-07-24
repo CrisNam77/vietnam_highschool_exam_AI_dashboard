@@ -1,8 +1,13 @@
 from fastapi import APIRouter
 
 from backend.app.core.config import settings
-from backend.app.schemas.ai import AIGenerateRequest, AIGenerateResponse
-from backend.app.services.ai_service import generate_code_and_explanation
+from backend.app.schemas.ai import (
+    AIChartInsightRequest,
+    AIChartInsightResponse,
+    AIGenerateRequest,
+    AIGenerateResponse,
+)
+from backend.app.services.ai_service import generate_chart_insight, generate_code_and_explanation
 from backend.app.utils.code_validator import validate_generated_code
 
 
@@ -29,3 +34,9 @@ def generate_code(request: AIGenerateRequest) -> AIGenerateResponse:
         expected_output=generated["expected_output"],
         warnings=warnings,
     )
+
+
+@router.post("/chart-insight", response_model=AIChartInsightResponse)
+def chart_insight(request: AIChartInsightRequest) -> AIChartInsightResponse:
+    """Generate a text-only insight from chart data already shown in the dashboard."""
+    return AIChartInsightResponse(answer=generate_chart_insight(request.prompt))
