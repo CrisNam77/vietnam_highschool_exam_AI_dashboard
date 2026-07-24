@@ -3,11 +3,13 @@
   <desc id="desc">Tỷ trọng KHTN và KHXH tại Đông Nam Bộ và Đồng bằng sông Cửu Long năm 2023.</desc>
   <rect width="520" height="300" fill="#ffffff"/>
   <g font-family="Arial, sans-serif" fill="#0F172A">
-    <text x="0" y="28" font-size="14" font-weight="800">Đông Nam Bộ</text>
-    <rect x="0" y="42" width="500" height="32" rx="8" fill="#F1F5F9"/><rect x="0" y="42" width="243.5" height="32" rx="8" fill="#00195A"/>
-    <text x="20" y="63" font-size="12" font-weight="800" fill="#ffffff">KHTN 48,7%</text><text x="264" y="63" font-size="12" font-weight="800" fill="#475569">KHXH 51,3%</text>
-    <text x="0" y="125" font-size="14" font-weight="800">Đồng bằng sông Cửu Long</text>
-    <rect x="0" y="139" width="500" height="32" rx="8" fill="#F1F5F9"/><rect x="0" y="139" width="175" height="32" rx="8" fill="#00195A"/>
-    <text x="20" y="160" font-size="12" font-weight="800" fill="#ffffff">KHTN 35,0%</text><text x="195" y="160" font-size="12" font-weight="800" fill="#475569">KHXH 65,0%</text>
+    <text x="0" y="22" font-size="14" font-weight="800">Cơ cấu thí sinh theo ban</text>
+    <rect x="350" y="12" width="12" height="12" rx="2" fill="#00195A"/><text x="370" y="23" font-size="11" font-weight="700" fill="#475569">KHTN</text><rect x="430" y="12" width="12" height="12" rx="2" fill="#F1F5F9"/><text x="450" y="23" font-size="11" font-weight="700" fill="#475569">KHXH</text>
+    <text x="0" y="50" font-size="14" font-weight="800">Đông Nam Bộ</text>
+    <rect x="0" y="62" width="500" height="32" rx="8" fill="#F1F5F9"/><rect x="0" y="62" width="243.5" height="32" rx="8" fill="#00195A"/>
+    <text x="20" y="83" font-size="12" font-weight="800" fill="#ffffff">KHTN 48,7%</text><text x="264" y="83" font-size="12" font-weight="800" fill="#475569">KHXH 51,3%</text>
+    <text x="0" y="145" font-size="14" font-weight="800">Đồng bằng sông Cửu Long</text>
+    <rect x="0" y="157" width="500" height="32" rx="8" fill="#F1F5F9"/><rect x="0" y="157" width="175" height="32" rx="8" fill="#00195A"/>
+    <text x="20" y="178" font-size="12" font-weight="800" fill="#ffffff">KHTN 35,0%</text><text x="195" y="178" font-size="12" font-weight="800" fill="#475569">KHXH 65,0%</text>
   </g>
 </svg>
