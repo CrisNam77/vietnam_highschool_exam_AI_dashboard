@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="390" viewBox="0 0 760 390" role="img" aria-labelledby="title desc">
+  <title id="title">Điểm gốc trung bình theo ban</title>
+  <desc id="desc">Điểm trung bình 6 môn của KHTN và KHXH trong các năm 2022 đến 2024.</desc>
+  <rect width="760" height="390" fill="#ffffff"/>
+  <g stroke="#E2E8F0" stroke-width="1"><line x1="60" x2="740" y1="254.8" y2="254.8"/><line x1="60" x2="740" y1="204.4" y2="204.4"/><line x1="60" x2="740" y1="154" y2="154"/><line x1="60" x2="740" y1="103.6" y2="103.6"/><line x1="60" x2="740" y1="53.2" y2="53.2"/></g>
+  <g font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#64748B" text-anchor="end"><text x="52" y="258.8">6.4</text><text x="52" y="208.4">6.6</text><text x="52" y="158">6.8</text><text x="52" y="107.6">7.0</text><text x="52" y="57.2">7.2</text></g>
+  <g font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#334155" text-anchor="middle">
+    <rect x="106.3" y="245.2" width="62" height="34.8" rx="6" fill="#00195A"/><rect x="178.3" y="243.7" width="62" height="36.3" rx="6" fill="#826ACA"/><text x="137.3" y="237.2">6,438</text><text x="209.3" y="235.7">6,444</text><text x="173.3" y="340" fill="#64748B">2022</text>
+    <rect x="333" y="171.4" width="62" height="108.6" rx="6" fill="#00195A"/><rect x="405" y="248.5" width="62" height="31.5" rx="6" fill="#826ACA"/><text x="364" y="163.4">6,731</text><text x="436" y="240.5">6,425</text><text x="400" y="340" fill="#64748B">2023</text>
+    <rect x="559.7" y="156.3" width="62" height="123.7" rx="6" fill="#00195A"/><rect x="631.7" y="156.8" width="62" height="123.2" rx="6" fill="#826ACA"/><text x="590.7" y="148.3">6,791</text><text x="662.7" y="148.8">6,789</text><text x="626.7" y="340" fill="#64748B">2024</text>
+  </g>
+  <text x="400" y="356" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#64748B">Năm</text>
+  <g font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#64748B"><rect x="60" y="374" width="10" height="10" rx="2" fill="#00195A"/><text x="78" y="383">KHTN</text><rect x="140" y="374" width="10" height="10" rx="2" fill="#826ACA"/><text x="158" y="383">KHXH</text></g>
+</svg>

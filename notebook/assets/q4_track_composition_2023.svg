@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300" role="img" aria-labelledby="title desc">
+  <title id="title">Cơ cấu thí sinh theo ban</title>
+  <desc id="desc">Tỷ trọng KHTN và KHXH tại Đông Nam Bộ và Đồng bằng sông Cửu Long năm 2023.</desc>
+  <rect width="520" height="300" fill="#ffffff"/>
+  <g font-family="Arial, sans-serif" fill="#0F172A">
+    <text x="0" y="28" font-size="14" font-weight="800">Đông Nam Bộ</text>
+    <rect x="0" y="42" width="500" height="32" rx="8" fill="#F1F5F9"/><rect x="0" y="42" width="243.5" height="32" rx="8" fill="#00195A"/>
+    <text x="20" y="63" font-size="12" font-weight="800" fill="#ffffff">KHTN 48,7%</text><text x="264" y="63" font-size="12" font-weight="800" fill="#475569">KHXH 51,3%</text>
+    <text x="0" y="125" font-size="14" font-weight="800">Đồng bằng sông Cửu Long</text>
+    <rect x="0" y="139" width="500" height="32" rx="8" fill="#F1F5F9"/><rect x="0" y="139" width="175" height="32" rx="8" fill="#00195A"/>
+    <text x="20" y="160" font-size="12" font-weight="800" fill="#ffffff">KHTN 35,0%</text><text x="195" y="160" font-size="12" font-weight="800" fill="#475569">KHXH 65,0%</text>
+  </g>
+</svg>
