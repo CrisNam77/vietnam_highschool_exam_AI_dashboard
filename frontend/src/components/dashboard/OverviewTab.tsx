@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { candidatesByYear, nationalAverageByYear, overviewKpis, PROGRAMS, subjectAverages, subjectYearMatrix } from '@/data/dashboardData';
 import { subjectsForProgram } from '@/data/dashboardSchema';
 import type { Program, YearOption } from '@/types/dashboard';
+import { ChartAIInsight } from './ChartAIInsight';
+import { formatChartPoints } from './chartAI';
 import { ChartCard, SimpleBarChart, SimpleLineChart } from './charts';
 import { DashboardShell } from './DashboardShell';
 import { FilterBar } from './FilterBar';
@@ -58,6 +60,11 @@ export function OverviewTab() {
     ? scopedSubjectAverages.reduce((sum, item) => sum + item.value, 0) / scopedSubjectAverages.length
     : null;
   const totalCandidates = scopedCandidates.reduce((sum, item) => sum + item.value, 0);
+  const nationalAveragePoints = nationalAverageByYear
+    .filter(item => (year === 'all' || item.year === year) && item.program === program)
+    .map(item => ({ label: String(item.year), value: item.value }));
+  const subjectAveragePoints = scopedSubjectAverages.map(item => ({ label: item.subjectName, value: item.value }));
+  const filterContext = [`Năm: ${year === 'all' ? 'Tất cả' : year}`, `Chương trình: ${program}`];
 
   const kpis = overviewKpis.map(item => {
     if (item.label === 'Điểm TB toàn quốc') {
@@ -106,27 +113,49 @@ export function OverviewTab() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
-        <ChartCard title="Điểm trung bình toàn quốc theo năm">
+        <ChartCard
+          title="Điểm trung bình toàn quốc theo năm"
+          action={(
+            <ChartAIInsight
+              title={'Điểm trung bình toàn quốc theo năm'}
+              filters={filterContext}
+              data={formatChartPoints(nationalAveragePoints)}
+              task={'Hãy phân tích xu hướng điểm trung bình qua các năm, nêu năm cao nhất/thấp nhất và giai đoạn biến động đáng chú ý.'}
+            />
+          )}
+        >
           <SimpleLineChart
             valueMode="score"
-            series={[
-              {
-                name: 'Điểm TB',
-                color: COLORS[1],
-                points: nationalAverageByYear
-                  .filter(item => (year === 'all' || item.year === year) && item.program === program)
-                  .map(item => ({ label: String(item.year), value: item.value })),
-              },
-            ]}
+            series={[{ name: 'Điểm TB', color: COLORS[1], points: nationalAveragePoints }]}
           />
         </ChartCard>
-        <ChartCard title="Số thí sinh theo năm">
+        <ChartCard
+          title="Số thí sinh theo năm"
+          action={(
+            <ChartAIInsight
+              title={'Số thí sinh theo năm'}
+              filters={filterContext}
+              data={formatChartPoints(scopedCandidates)}
+              task={'Hãy phân tích sự thay đổi quy mô thí sinh qua các năm, chỉ ra năm có quy mô lớn nhất/nhỏ nhất và mức chênh lệch nổi bật.'}
+            />
+          )}
+        >
           <SimpleBarChart points={scopedCandidates} color="#00195A" />
         </ChartCard>
       </div>
 
-      <ChartCard title="Điểm trung bình theo môn">
-        <SimpleBarChart points={scopedSubjectAverages.map(item => ({ label: item.subjectName, value: item.value }))} color="#826ACA" />
+      <ChartCard
+        title="Điểm trung bình theo môn"
+          action={(
+            <ChartAIInsight
+              title={'Điểm trung bình theo môn'}
+              filters={filterContext}
+              data={formatChartPoints(subjectAveragePoints)}
+              task={'Hãy so sánh điểm trung bình giữa các môn, chỉ ra môn cao nhất, thấp nhất, nhóm môn nổi bật và khoảng cách đáng chú ý.'}
+            />
+          )}
+      >
+        <SimpleBarChart points={subjectAveragePoints} color="#826ACA" />
       </ChartCard>
     </DashboardShell>
   );

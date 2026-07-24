@@ -11,10 +11,23 @@ MAX_HISTORY_MESSAGES = 10
 MAX_HISTORY_CONTENT_CHARS = 1200
 GENERATE_MAX_TOKENS = 2048
 ANALYSIS_MAX_TOKENS = 2048
+CHART_INSIGHT_MAX_TOKENS = 1200
 CODE_BLOCK_PATTERN = re.compile(r"```python(.*?)```", re.DOTALL)
 PLACEHOLDER_PATTERN = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*(?:\[[^\]]+\])?(?::[^}]*)?\}")
 EXPECTED_OUTPUT_VALUES = {"text", "table", "chart", "chart_table"}
 ANSWER_TYPE_VALUES = {"text", "code"}
+
+CHART_INSIGHT_SYSTEM_INSTRUCTION = """
+Bạn là trợ lý phân tích biểu đồ cho dashboard điểm thi THPT Việt Nam.
+Nhiệm vụ của bạn là đọc đúng phần số liệu biểu đồ đã được người dùng cung cấp và viết nhận xét trực tiếp bằng tiếng Việt.
+Không sinh code, không yêu cầu chạy thêm, không tự thêm số liệu, không suy đoán dữ liệu ngoài prompt.
+Câu trả lời phải có cấu trúc Markdown ngắn nhưng đủ sâu:
+1. **Nhận xét chính**: nêu xu hướng hoặc bức tranh tổng quát.
+2. **Con số nổi bật**: trích các mốc lớn nhất, nhỏ nhất, chênh lệch hoặc thay đổi đáng chú ý từ số liệu đã cho.
+3. **Điểm cần chú ý**: nêu điểm bất thường, giai đoạn biến động, hoặc giới hạn khi đọc chart nếu có.
+4. **Kết luận**: một câu kết luận thực tế cho người xem dashboard.
+Luôn dùng lại các con số cụ thể có trong prompt. Nếu thiếu dữ liệu để kết luận mạnh, hãy nói rõ giới hạn đó.
+"""
 
 SYSTEM_INSTRUCTION = """
 Bạn là một trợ lý AI chuyên nghiệp về phân tích dữ liệu điểm thi tốt nghiệp THPT tại Việt Nam từ năm 2022 đến 2026.
@@ -304,6 +317,152 @@ def generate_analysis_from_data(prompt: str, stdout: str) -> str:
         return analysis.strip() or _fallback_analysis_from_stdout(prompt, stdout)
     except Exception:
         return _fallback_analysis_from_stdout(prompt, stdout)
+
+
+def generate_chart_insight(prompt: str) -> str:
+    cleaned_prompt = prompt.strip()
+    if not settings.openrouter_api_key:
+        return _fallback_chart_insight(cleaned_prompt)
+
+    try:
+        answer = _call_openrouter(
+            messages=[
+                {"role": "system", "content": CHART_INSIGHT_SYSTEM_INSTRUCTION},
+                {"role": "user", "content": cleaned_prompt},
+            ],
+            temperature=0.25,
+            max_tokens=CHART_INSIGHT_MAX_TOKENS,
+        )
+        cleaned_answer = _sanitize_chart_insight(_sanitize_placeholder_text(answer, cleaned_prompt))
+        if cleaned_answer and cleaned_answer != cleaned_prompt:
+            return cleaned_answer
+    except Exception:
+        pass
+
+    return _fallback_chart_insight(cleaned_prompt)
+
+
+def _sanitize_chart_insight(answer: str) -> str:
+    speculative_terms = [
+        "c\u00f3 th\u1ec3",
+        "c\u00f3 th\u1ec3 do",
+        "c\u00f3 th\u1ec3 ph\u1ea3n \u00e1nh",
+        "nguy\u00ean nh\u00e2n",
+        "\u0111\u1ec1 thi",
+        "b\u00e0i thi",
+        "m\u1ee9c \u0111\u1ed9 kh\u00f3",
+        "ch\u1ea5t l\u01b0\u1ee3ng th\u00ed sinh",
+        "ch\u1ea5t l\u01b0\u1ee3ng",
+        "y\u1ebfu t\u1ed1 kh\u00e1c",
+        "y\u1ebfu t\u1ed1 \u1ea3nh h\u01b0\u1edfng",
+        "xem x\u00e9t k\u1ef9 h\u01a1n",
+        "ch\u01b0a \u0111\u01b0\u1ee3c l\u00e0m r\u00f5",
+    ]
+    kept_lines = []
+    for line in answer.splitlines():
+        lowered = line.lower()
+        if any(term in lowered for term in speculative_terms):
+            continue
+        kept_lines.append(line)
+    cleaned = "\n".join(kept_lines).strip()
+    return _ensure_chart_conclusion(cleaned or answer.strip())
+
+
+def _ensure_chart_conclusion(answer: str) -> str:
+    conclusion_with_text = re.search(r"(?im)^\s*(?:\d+\.\s*)?\*\*K\u1ebft lu\u1eadn\*\*\s*:\s*\S", answer)
+    if conclusion_with_text:
+        return answer
+
+    lines = [
+        line for line in answer.splitlines()
+        if not re.match(r"(?i)^\s*(?:\d+\.\s*)?\*\*K\u1ebft lu\u1eadn\*\*\s*:?\s*$", line.strip())
+    ]
+    lines = [line for line in lines if line.strip() or (lines and lines[-1].strip())]
+    lines.extend([
+        "",
+        "4. **K\u1ebft lu\u1eadn**: C\u00e1c nh\u1eadn x\u00e9t tr\u00ean ch\u1ec9 d\u1ef1a v\u00e0o s\u1ed1 li\u1ec7u \u0111ang hi\u1ec3n th\u1ecb tr\u00ean bi\u1ec3u \u0111\u1ed3; m\u1ed1c cao/th\u1ea5p v\u00e0 m\u1ee9c ch\u00eanh l\u1ec7ch l\u00e0 \u0111i\u1ec3m ch\u00ednh c\u1ea7n \u0111\u1ecdc.",
+    ])
+    return "\n".join(lines).strip()
+
+
+def _fallback_chart_insight(prompt: str) -> str:
+    lines = [line.strip() for line in prompt.splitlines() if line.strip()]
+    title = "bi\u1ec3u \u0111\u1ed3 hi\u1ec7n t\u1ea1i"
+    for line in lines:
+        if ":" in line and "bi\u1ec3u \u0111\u1ed3" in line.lower():
+            title = line.split(":", 1)[1].strip() or title
+            break
+
+    data_lines: list[str] = []
+    data_started = False
+    for line in lines:
+        lowered = line.lower()
+        if "d\u1eef li\u1ec7u" in lowered and "bi\u1ec3u \u0111\u1ed3" in lowered:
+            data_started = True
+            continue
+        if data_started and "y\u00eau c\u1ea7u" in lowered:
+            break
+        if line.startswith("-"):
+            data_lines.append(line)
+
+    if not data_lines:
+        data_lines = [line for line in lines if line.startswith("-")]
+
+    raw_points: list[tuple[str, str]] = []
+    for line in data_lines:
+        match = re.match(r"-\s*(.*?):\s*(-?[\d.,]+)", line)
+        if match:
+            raw_points.append((match.group(1), match.group(2)))
+
+    use_dot_thousands = any(raw.count(".") > 1 and "," not in raw for _, raw in raw_points)
+    parsed: list[tuple[str, float]] = []
+    for label, raw in raw_points:
+        value = _parse_chart_number(raw, use_dot_thousands=use_dot_thousands)
+        if value is not None:
+            parsed.append((label, value))
+
+    if not parsed:
+        return f"### Ph\u00e2n t\u00edch bi\u1ec3u \u0111\u1ed3\nKh\u00f4ng c\u00f3 \u0111\u1ee7 s\u1ed1 li\u1ec7u \u0111\u1ecbnh l\u01b0\u1ee3ng trong prompt \u0111\u1ec3 ph\u00e2n t\u00edch s\u00e2u bi\u1ec3u \u0111\u1ed3 **{title}**."
+
+    first_label, first_value = parsed[0]
+    last_label, last_value = parsed[-1]
+    max_label, max_value = max(parsed, key=lambda item: item[1])
+    min_label, min_value = min(parsed, key=lambda item: item[1])
+    delta = last_value - first_value
+    direction = "t\u0103ng" if delta > 0 else "gi\u1ea3m" if delta < 0 else "kh\u00f4ng \u0111\u1ed5i"
+    delta_text = _format_chart_number(abs(delta))
+
+    return "\n".join([
+        f"### Ph\u00e2n t\u00edch bi\u1ec3u \u0111\u1ed3: {title}",
+        f"**Nh\u1eadn x\u00e9t ch\u00ednh:** T\u1eeb {first_label} \u0111\u1ebfn {last_label}, ch\u1ec9 s\u1ed1 {direction} t\u1eeb **{_format_chart_number(first_value)}** th\u00e0nh **{_format_chart_number(last_value)}**.",
+        f"**Con s\u1ed1 n\u1ed5i b\u1eadt:** Cao nh\u1ea5t l\u00e0 **{max_label}** v\u1edbi **{_format_chart_number(max_value)}**; th\u1ea5p nh\u1ea5t l\u00e0 **{min_label}** v\u1edbi **{_format_chart_number(min_value)}**.",
+        f"**\u0110i\u1ec3m c\u1ea7n ch\u00fa \u00fd:** Ch\u00eanh l\u1ec7ch \u0111\u1ea7u-cu\u1ed1i l\u00e0 **{delta_text}**, n\u00ean c\u1ea7n \u0111\u1ecdc c\u00f9ng b\u1ed1i c\u1ea3nh b\u1ed9 l\u1ecdc hi\u1ec7n t\u1ea1i tr\u00ean dashboard.",
+        "**K\u1ebft lu\u1eadn:** Bi\u1ec3u \u0111\u1ed3 cho th\u1ea5y thay \u0111\u1ed5i \u0111\u00e1ng ch\u00fa \u00fd \u1edf c\u00e1c m\u1ed1c n\u00eau tr\u00ean; c\u00e1c nh\u1eadn x\u00e9t n\u00e0y ch\u1ec9 d\u1ef1a tr\u00ean s\u1ed1 li\u1ec7u \u0111ang \u0111\u01b0\u1ee3c cung c\u1ea5p.",
+    ])
+
+
+def _parse_chart_number(raw: str, use_dot_thousands: bool = False) -> float | None:
+    cleaned = raw.strip()
+    if use_dot_thousands and "," not in cleaned:
+        cleaned = cleaned.replace(".", "")
+    elif "," in cleaned and "." in cleaned:
+        cleaned = cleaned.replace(".", "").replace(",", ".")
+    elif cleaned.count(".") > 1:
+        cleaned = cleaned.replace(".", "")
+    elif cleaned.count(",") > 1:
+        cleaned = cleaned.replace(",", "")
+    else:
+        cleaned = cleaned.replace(",", ".")
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
+def _format_chart_number(value: float) -> str:
+    if abs(value) >= 1000 or float(value).is_integer():
+        return f"{value:,.0f}"
+    return f"{value:.2f}"
 
 
 def _build_analysis_messages(prompt: str, stdout: str) -> list[dict[str, str]]:

@@ -34,3 +34,11 @@ class AIGenerateResponse(BaseModel):
     code: str
     expected_output: str
     warnings: list[str] = []
+
+
+class AIChartInsightRequest(BaseModel):
+    prompt: str = Field(..., min_length=1)
+
+
+class AIChartInsightResponse(BaseModel):
+    answer: str
