@@ -22,10 +22,13 @@ function formatAxisValue(value: number, mode: 'score' | 'percent' | 'count' = 's
   return value.toFixed(1);
 }
 
-export function ChartCard({ title, children }: { title: string; children: ReactNode }) {
+export function ChartCard({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h3 className="mb-4 text-sm font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">{title}</h3>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-sm font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">{title}</h3>
+        {action}
+      </div>
       {children}
     </section>
   );
