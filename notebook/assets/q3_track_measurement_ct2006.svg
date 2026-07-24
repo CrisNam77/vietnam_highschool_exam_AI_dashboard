@@ -4,8 +4,8 @@
   <rect width="960" height="560" fill="#ffffff"/>
   <text x="52" y="38" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a">KHTN và KHXH: điểm gốc gần nhau, vị trí tương đối có khác?</text>
   <text x="52" y="64" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Chỉ số 6 môn của pipeline · CT2006 · 2022–2024</text>
-  <rect x="690" y="28" width="14" height="14" rx="3" fill="#00195a"/><text x="712" y="40" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#475569">KHTN</text>
-  <rect x="775" y="28" width="14" height="14" rx="3" fill="#826aca"/><text x="797" y="40" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#475569">KHXH</text>
+  <rect x="690" y="70" width="14" height="14" rx="3" fill="#00195a"/><text x="712" y="82" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#475569">KHTN</text>
+  <rect x="775" y="70" width="14" height="14" rx="3" fill="#826aca"/><text x="797" y="82" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#475569">KHXH</text>
 
   <text x="52" y="106" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Điểm gốc trung bình</text>
   <text x="52" y="126" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Trung bình 6 điểm trên thang 10</text>
