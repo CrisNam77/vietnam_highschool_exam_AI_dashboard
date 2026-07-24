@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="390" viewBox="0 0 760 390" role="img" aria-labelledby="title desc">
+  <title id="title">Điểm theo ban và sau khi gộp</title>
+  <desc id="desc">So sánh điểm KHTN, KHXH và điểm gộp giữa Đông Nam Bộ và Đồng bằng sông Cửu Long năm 2023.</desc>
+  <rect width="760" height="390" fill="#ffffff"/>
+  <text x="58" y="20" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#0F172A">Điểm theo ban và sau khi gộp</text>
+  <g font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#64748B"><rect x="535" y="10" width="10" height="10" rx="2" fill="#00195A"/><text x="551" y="19">KHTN</text><rect x="612" y="10" width="10" height="10" rx="2" fill="#826ACA"/><text x="628" y="19">KHXH</text><rect x="689" y="10" width="10" height="10" rx="2" fill="#0F766E"/><text x="705" y="19">Gộp</text></g>
+  <g stroke="#E2E8F0" stroke-width="1"><line x1="58" x2="740" y1="294" y2="294"/><line x1="58" x2="740" y1="227.5" y2="227.5"/><line x1="58" x2="740" y1="161" y2="161"/><line x1="58" x2="740" y1="94.5" y2="94.5"/><line x1="58" x2="740" y1="28" y2="28"/></g>
+  <g font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#64748B" text-anchor="end"><text x="50" y="298">5.0</text><text x="50" y="231.5">5.5</text><text x="50" y="165">6.0</text><text x="50" y="98.5">6.5</text><text x="50" y="32">7.0</text></g>
+  <g font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#334155" text-anchor="middle">
+    <rect x="120" y="85.9" width="58" height="208.1" rx="6" fill="#00195A"/><text x="149" y="76.9">6,565</text><text x="149" y="316" fill="#64748B">KHTN</text>
+    <rect x="194" y="175" width="58" height="119" rx="6" fill="#826ACA"/><text x="223" y="166">5,895</text><text x="223" y="316" fill="#64748B">KHXH</text>
+    <rect x="268" y="131.6" width="58" height="162.4" rx="6" fill="#0F766E"/><text x="297" y="122.6">6,221</text><text x="297" y="316" fill="#64748B">Gộp</text>
+    <text x="220" y="350" font-size="13" fill="#0F172A">Đông Nam Bộ</text>
+    <rect x="430" y="85.6" width="58" height="208.4" rx="6" fill="#00195A"/><text x="459" y="76.6">6,567</text><text x="459" y="316" fill="#64748B">KHTN</text>
+    <rect x="504" y="166.3" width="58" height="127.7" rx="6" fill="#826ACA"/><text x="533" y="157.3">5,960</text><text x="533" y="316" fill="#64748B">KHXH</text>
+    <rect x="578" y="138.1" width="58" height="155.9" rx="6" fill="#0F766E"/><text x="607" y="129.1">6,172</text><text x="607" y="316" fill="#64748B">Gộp</text>
+    <text x="530" y="350" font-size="13" fill="#0F172A">Đồng bằng sông Cửu Long</text>
+  </g>
+</svg>
