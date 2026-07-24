@@ -47,7 +47,7 @@ function TrackMetricChart({ metric, min, max, ticks, title }: { metric: 'rawMean
             </text>
           </g>
         ))}
-        <line x1={left} x2={width - right} y1={zeroY} y2={zeroY} stroke="#94A3B8" strokeDasharray="5 4" />
+        {metric === 'relativeMean' && <line x1={left} x2={width - right} y1={zeroY} y2={zeroY} stroke="#94A3B8" strokeDasharray="5 4" />}
         {years.map((year, yearIndex) => {
           const center = left + groupWidth * yearIndex + groupWidth / 2;
           return (
@@ -77,7 +77,7 @@ function TrackMetricChart({ metric, min, max, ticks, title }: { metric: 'rawMean
       <div className="flex flex-wrap gap-4 text-xs font-bold text-[#64748B]">
         <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded bg-[#00195A]" />KHTN</span>
         <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded bg-[#826ACA]" />KHXH</span>
-        <span className="text-[#94A3B8]">Đường gạch: mốc 0 của chỉ số tương đối</span>
+        {metric === 'relativeMean' && <span className="text-[#94A3B8]">Đường gạch: mốc 0</span>}
       </div>
     </div>
   );
@@ -156,15 +156,15 @@ export function AnalyticalQuestionsTab() {
   return (
     <DashboardShell
       title="Phân tích chuyên sâu"
-      question="Kiểm tra những kết luận có thể bị che khuất khi chỉ nhìn vào một chỉ số tổng hợp."
+      question="Đặt kết quả gốc cạnh thước đo tương đối và cơ cấu thí sinh để kiểm tra những kết luận có thể bị che khuất bởi một chỉ số tổng hợp."
     >
       <div className="rounded-2xl border border-[#AD88F1]/40 bg-[#F3F0FF] px-5 py-4 text-sm leading-6 text-[#31327E]">
-        Các biểu đồ trong tab này sử dụng trực tiếp dữ liệu đã được sinh trong pipeline dashboard. Mỗi câu hỏi đặt cạnh nhau kết quả gốc, thước đo tương đối hoặc cơ cấu thí sinh để làm rõ phần thông tin mà một con số tổng hợp có thể che khuất.
+        Hai câu hỏi dưới đây sử dụng cùng dữ liệu dashboard nhưng nhìn từ hai góc khác nhau: câu thứ nhất kiểm tra sự khác biệt giữa điểm gốc và vị trí tương đối; câu thứ hai kiểm tra sự thay đổi thứ hạng sau khi gộp các nhóm thí sinh.
       </div>
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">1. KHTN hay KHXH: lợi thế của học lực hay lợi thế của thước đo?</h2>
+          <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">1. KHTN hay KHXH: điểm gốc gần nhau, vị trí tương đối có khác?</h2>
           <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, giai đoạn 2022–2024 · cùng chỉ số 6 môn với phân tích Simpson</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
@@ -176,7 +176,7 @@ export function AnalyticalQuestionsTab() {
           </ChartCard>
         </div>
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-6 text-amber-900">
-          <strong>Điểm cần lưu ý:</strong> điểm gốc không cho cùng một câu trả lời với điểm tương đối. Hai chỉ số dùng cùng 6 môn: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban. Điểm tương đối là trung bình z-score, trong đó 0 biểu thị đúng mặt bằng của chính môn đó trong cùng năm. Vì vậy, KHXH có thể đạt điểm gốc cao hơn nhưng chỉ ở quanh mặt bằng nội bộ; ngược lại, KHTN có thể gần ngang hoặc thấp hơn trên thang điểm gốc nhưng đứng cao hơn khi đã loại ảnh hưởng của độ khó và phân phối từng môn.
+          <strong>Cách đọc kết quả:</strong> hai biểu đồ dùng cùng 6 môn: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban. Điểm gốc trả lời câu hỏi “ban nào đạt nhiều điểm hơn trên thang 10?”, còn điểm tương đối trả lời câu hỏi “ban nào đứng cao hơn so với mặt bằng của chính từng môn?”. Mốc 0 trên biểu đồ thứ hai là mặt bằng quốc gia của các môn trong cùng năm.
         </div>
       </section>
 
@@ -199,7 +199,7 @@ export function AnalyticalQuestionsTab() {
           </ChartCard>
         </div>
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-6 text-amber-900">
-          <strong>Điểm cần lưu ý:</strong> chỉ số ban trong phân tích Simpson dùng cùng định nghĩa đã có trong pipeline: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban. Đông Nam Bộ có tỷ trọng KHTN lớn hơn, trong khi KHTN có điểm trung bình cao hơn KHXH; vì thế trung bình có trọng số có thể đảo chiều thứ hạng giữa hai vùng.
+          <strong>Cách đọc kết quả:</strong> chỉ số ban dùng cùng định nghĩa 6 môn trong pipeline. Đông Nam Bộ có tỷ trọng KHTN lớn hơn, trong khi KHTN có điểm trung bình cao hơn KHXH; vì thế trung bình có trọng số có thể đảo chiều thứ hạng giữa hai vùng.
         </div>
       </section>
     </DashboardShell>
