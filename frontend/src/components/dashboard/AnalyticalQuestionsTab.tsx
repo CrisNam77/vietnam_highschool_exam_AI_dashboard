@@ -161,35 +161,49 @@ export function AnalyticalQuestionsTab() {
       <section className="space-y-4">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">1. So sánh KHTN và KHXH trên hai thước đo</h2>
-          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, giai đoạn 2022–2024 · cùng chỉ số 6 môn với phân tích Simpson</p>
+          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, giai đoạn 2022–2024 · 6 môn: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban</p>
+          <p className="mt-2 max-w-4xl text-sm leading-6 text-[#475569]">Biểu đồ bên trái giữ nguyên thang điểm 10; biểu đồ bên phải chuẩn hóa từng môn theo mặt bằng quốc gia để so sánh vị trí tương đối.</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
-          <ChartCard title="Điểm gốc trung bình theo ban">
-            <TrackMetricChart metric="rawMean" min={6.3} max={7.3} ticks={[6.4, 6.6, 6.8, 7, 7.2]} title="Điểm gốc trung bình của KHTN và KHXH theo năm" />
-          </ChartCard>
-          <ChartCard title="Vị trí tương đối trong từng môn">
-            <TrackMetricChart metric="relativeMean" min={-0.05} max={0.25} ticks={[-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25]} title="Điểm z trung bình của KHTN và KHXH theo năm" />
-          </ChartCard>
+          <div className="space-y-2">
+            <ChartCard title="Điểm gốc trung bình theo ban">
+              <TrackMetricChart metric="rawMean" min={6.3} max={7.3} ticks={[6.4, 6.6, 6.8, 7, 7.2]} title="Điểm gốc trung bình của KHTN và KHXH theo năm" />
+            </ChartCard>
+            <p className="px-1 text-xs leading-5 text-[#64748B]">Đơn vị: điểm trung bình trên thang 10. Chỉ số này phản ánh mức điểm quan sát trực tiếp.</p>
+          </div>
+          <div className="space-y-2">
+            <ChartCard title="Vị trí tương đối trong từng môn">
+              <TrackMetricChart metric="relativeMean" min={-0.05} max={0.25} ticks={[-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25]} title="Điểm z trung bình của KHTN và KHXH theo năm" />
+            </ChartCard>
+            <p className="px-1 text-xs leading-5 text-[#64748B]">Đơn vị: z-score trung bình. Giá trị dương cho biết kết quả cao hơn mặt bằng của chính môn thi.</p>
+          </div>
         </div>
       </section>
 
       <section className="space-y-4">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">2. Đảo chiều thứ hạng giữa Đông Nam Bộ và Đồng bằng sông Cửu Long</h2>
-          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, năm 2023 · so sánh KHTN, KHXH và kết quả gộp</p>
+          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, năm 2023 · chỉ số 6 môn thống nhất với phân tích KHTN/KHXH</p>
+          <p className="mt-2 max-w-4xl text-sm leading-6 text-[#475569]">Đọc kết quả theo hai bước: so sánh từng ban trước, sau đó đối chiếu cột “Gộp chung” với cơ cấu thí sinh của mỗi vùng.</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
-          <ChartCard title="Điểm theo ban và sau khi gộp">
-            <TrackComparisonChart />
-            <div className="mt-2 flex flex-wrap gap-4 text-xs font-bold text-[#64748B]">
-              {Object.entries(trackLabels).map(([track, label]) => (
-                <span key={track} className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded" style={{ background: trackColors[track as keyof typeof trackColors] }} />{label}</span>
-              ))}
-            </div>
-          </ChartCard>
-          <ChartCard title="Cơ cấu thí sinh theo ban">
-            <TrackComposition />
-          </ChartCard>
+          <div className="space-y-2">
+            <ChartCard title="Điểm theo ban và sau khi gộp">
+              <TrackComparisonChart />
+              <div className="mt-2 flex flex-wrap gap-4 text-xs font-bold text-[#64748B]">
+                {Object.entries(trackLabels).map(([track, label]) => (
+                  <span key={track} className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded" style={{ background: trackColors[track as keyof typeof trackColors] }} />{label}</span>
+                ))}
+              </div>
+            </ChartCard>
+            <p className="px-1 text-xs leading-5 text-[#64748B]">“Gộp chung” là trung bình có trọng số theo số lượng thí sinh của KHTN và KHXH trong từng vùng.</p>
+          </div>
+          <div className="space-y-2">
+            <ChartCard title="Cơ cấu thí sinh theo ban">
+              <TrackComposition />
+            </ChartCard>
+            <p className="px-1 text-xs leading-5 text-[#64748B]">Trong mỗi vùng, tỷ trọng KHTN và KHXH cộng lại 100%; đây là cơ cấu dùng để giải thích sự thay đổi của điểm gộp.</p>
+          </div>
         </div>
       </section>
     </DashboardShell>
