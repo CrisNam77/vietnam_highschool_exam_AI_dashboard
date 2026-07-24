@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { candidatesByYear, eightPlusRates, PROGRAMS, subjectYearMatrix, underFiveRates, YEARS } from '@/data/dashboardData';
 import { subjectAppliesToYear, subjectsForProgram } from '@/data/dashboardSchema';
 import type { MetricKey, Program, Subject } from '@/types/dashboard';
+import { ChartAIInsight } from './ChartAIInsight';
+import { formatChartPoints, formatLineSeries } from './chartAI';
 import { ChartCard, SimpleBarChart, SimpleLineChart } from './charts';
 import { DashboardSelect } from './DashboardSelect';
 import { DashboardShell } from './DashboardShell';
@@ -110,6 +112,22 @@ export function SubjectTrendTab() {
     && availableSubjectIds.has(item.subjectId)
     && latestApplicableSubjectIds.has(item.subjectId)
   );
+  const trendSeries = lineSubjects.map(subject => ({
+    name: subject.name,
+    color: subjectPalette[subject.id] ?? '#594DA3',
+    points: yearRange.map(year => {
+      const row = findMetricRow(subject, year, program);
+      return { label: String(year), value: row?.[metric] ?? null };
+    }),
+  }));
+  const underFivePoints = scopedUnderFive.map(item => ({ label: item.subjectName, value: item.value }));
+  const eightPlusPoints = scopedEightPlus.map(item => ({ label: item.subjectName, value: item.value }));
+  const filterContext = [
+    `N\u0103m: ${startYear}-${endYear}`,
+    `Ch\u01b0\u01a1ng tr\u00ecnh: ${program}`,
+    `Môn học: ${subjectId === 'all' ? 'Tất cả môn' : lineSubjects[0]?.name ?? subjectId}`,
+    `Ch\u1ec9 s\u1ed1: ${metricLabels[metric]}`,
+  ];
 
   return (
     <DashboardShell
@@ -162,26 +180,49 @@ export function SubjectTrendTab() {
         </div>
       </div>
 
-      <ChartCard title={`Xu hướng ${metricLabels[metric].toLowerCase()} theo môn`}>
+      <ChartCard
+        title={`Xu hướng ${metricLabels[metric].toLowerCase()} theo môn`}
+        action={(
+          <ChartAIInsight
+            title={`Xu hướng ${metricLabels[metric].toLowerCase()} theo môn`}
+            filters={filterContext}
+            data={formatLineSeries(trendSeries)}
+            task={`Hãy phân tích xu hướng ${metricLabels[metric].toLowerCase()} theo môn trong giai đoạn đang chọn, nêu môn nổi bật, năm biến động mạnh và điểm cần chú ý.`}
+          />
+        )}
+      >
         <SimpleLineChart
           valueMode={metricValueMode[metric]}
-          series={lineSubjects.map(subject => ({
-            name: subject.name,
-            color: subjectPalette[subject.id] ?? '#594DA3',
-            points: yearRange.map(year => {
-              const row = findMetricRow(subject, year, program);
-              return { label: String(year), value: row?.[metric] ?? null };
-            }),
-          }))}
+          series={trendSeries}
         />
       </ChartCard>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <ChartCard title="Tỷ lệ dưới 5 theo môn">
-          <SimpleBarChart points={scopedUnderFive.map(item => ({ label: item.subjectName, value: item.value }))} danger />
+        <ChartCard
+          title="Tỷ lệ dưới 5 theo môn"
+          action={(
+            <ChartAIInsight
+              title="Tỷ lệ dưới 5 theo môn"
+              filters={filterContext}
+              data={formatChartPoints(underFivePoints)}
+              task="Hãy chỉ ra môn có tỷ lệ dưới 5 cao nhất, thấp nhất, mức chênh lệch và rủi ro cần chú ý."
+            />
+          )}
+        >
+          <SimpleBarChart points={underFivePoints} danger />
         </ChartCard>
-        <ChartCard title="Tỷ lệ từ 8 trở lên theo môn">
-          <SimpleBarChart points={scopedEightPlus.map(item => ({ label: item.subjectName, value: item.value }))} color="#594DA3" />
+        <ChartCard
+          title="Tỷ lệ từ 8 trở lên theo môn"
+          action={(
+            <ChartAIInsight
+              title="Tỷ lệ từ 8 trở lên theo môn"
+              filters={filterContext}
+              data={formatChartPoints(eightPlusPoints)}
+              task="Hãy chỉ ra môn có tỷ lệ từ 8 trở lên cao nhất, thấp nhất, mức chênh lệch và nhóm môn nổi bật."
+            />
+          )}
+        >
+          <SimpleBarChart points={eightPlusPoints} color="#594DA3" />
         </ChartCard>
       </div>
     </DashboardShell>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   combinationDistributions,
   COMBINATIONS,
@@ -16,6 +16,7 @@ import type {
   DistributionStats,
   Subject,
 } from '@/types/dashboard';
+import { ChartAIInsight } from './ChartAIInsight';
 import { DashboardShell } from './DashboardShell';
 import { FilterBar } from './FilterBar';
 
@@ -93,10 +94,12 @@ function DistributionHistogram({
   title,
   record,
   compareRecord,
+  action,
 }: {
   title: string;
   record: DistributionRecord;
   compareRecord?: DistributionRecord;
+  action?: ReactNode;
 }) {
   const [tooltip, setTooltip] = useState<HistogramTooltip | null>(null);
   const width = 760;
@@ -143,9 +146,12 @@ function DistributionHistogram({
     <section className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-extrabold uppercase tracking-[0.12em] text-[#0F172A]">{title}</h3>
-        <div className="flex gap-3 text-xs font-bold text-[#64748B]">
-          <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#594DA3]" />{record.year}</span>
-          {compareRecord && <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#AD88F1]" />{compareRecord.year}</span>}
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <div className="flex gap-3 text-xs font-bold text-[#64748B]">
+            <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#594DA3]" />{record.year}</span>
+            {compareRecord && <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#AD88F1]" />{compareRecord.year}</span>}
+          </div>
+          {action}
         </div>
       </div>
       <svg viewBox={`0 0 ${width} ${height}`} className="h-[22rem] w-full">
@@ -353,6 +359,15 @@ function combinationDescription(key: string) {
   return COMBINATIONS.find(combination => combination.id === key)?.subjects;
 }
 
+function formatHistogramData(record: DistributionRecord, compareRecord?: DistributionRecord) {
+  const formatRecord = (item: DistributionRecord) => [
+    `${item.name} - ${item.year}`,
+    ...item.bins.map(bin => `- ${bin.label}: ${formatNumber(bin.count)} thí sinh (${bin.percentage.toFixed(2)}%)`),
+  ].join('\\n');
+
+  return [formatRecord(record), compareRecord ? formatRecord(compareRecord) : ''].filter(Boolean).join('\\n\\n');
+}
+
 export function DistributionTab() {
   const [detailYear, setDetailYear] = useState(2026);
   const [detailType, setDetailType] = useState<DistributionKind>('subject');
@@ -370,6 +385,17 @@ export function DistributionTab() {
   const secondaryRecord = findRecord(compareType, secondaryYear, compareKey);
   const primaryStats = findStats(compareType, primaryYear, compareKey);
   const secondaryStats = findStats(compareType, secondaryYear, compareKey);
+  const detailFilterContext = [
+    `N\u0103m: ${detailYear}`,
+    `Lo\u1ea1i: ${detailType === 'subject' ? 'M\u00f4n h\u1ecdc' : 'T\u1ed5 h\u1ee3p'}`,
+    `\u0110\u1ed1i t\u01b0\u1ee3ng: ${detailRecord?.name ?? detailKey}`,
+  ];
+  const compareFilterContext = [
+    `Lo\u1ea1i: ${compareType === 'subject' ? 'M\u00f4n h\u1ecdc' : 'T\u1ed5 h\u1ee3p'}`,
+    `\u0110\u1ed1i t\u01b0\u1ee3ng: ${primaryRecord?.name ?? compareKey}`,
+    `N\u0103m ch\u00ednh: ${primaryYear}`,
+    `So v\u1edbi n\u0103m: ${secondaryYear}`,
+  ];
 
   return (
     <DashboardShell title="Phổ điểm & Tổ hợp" question="Khám phá phân phối điểm theo môn, tổ hợp và so sánh giữa các năm.">
@@ -421,6 +447,14 @@ export function DistributionTab() {
             <DistributionHistogram
               title={`${detailType === 'subject' ? 'Phổ điểm môn' : 'Phổ điểm tổ hợp'} ${detailRecord.name} năm ${detailYear}`}
               record={detailRecord}
+              action={(
+                <ChartAIInsight
+                  title={`${detailType === 'subject' ? 'Phổ điểm môn' : 'Phổ điểm tổ hợp'} ${detailRecord.name} năm ${detailYear}`}
+                  filters={detailFilterContext}
+                  data={formatHistogramData(detailRecord)}
+                  task="Hãy phân tích hình dạng phổ điểm, khoảng điểm tập trung nhiều thí sinh nhất, nhóm điểm cao/thấp và điểm bất thường nếu có."
+                />
+              )}
             />
             <StatsTable stats={detailStats} />
           </div>
@@ -488,9 +522,17 @@ export function DistributionTab() {
         {primaryRecord && secondaryRecord && primaryStats && secondaryStats && (
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_0.85fr]">
             <DistributionHistogram
-              title={`${primaryRecord.name}: ${primaryYear} so với ${secondaryYear}`}
+              title={`${primaryRecord.name}: ${primaryYear} so v\u1edbi ${secondaryYear}`}
               record={primaryRecord}
               compareRecord={secondaryRecord}
+              action={(
+                <ChartAIInsight
+                  title={`${primaryRecord.name}: ${primaryYear} so v\u1edbi ${secondaryYear}`}
+                  filters={compareFilterContext}
+                  data={formatHistogramData(primaryRecord, secondaryRecord)}
+                  task="Hãy so sánh hai phổ điểm, nêu khoảng điểm thay đổi rõ nhất, năm nào có phân phối tốt hơn và điểm cần chú ý khi đọc biểu đồ."
+                />
+              )}
             />
             <CompareTable current={primaryStats} compare={secondaryStats} />
           </div>

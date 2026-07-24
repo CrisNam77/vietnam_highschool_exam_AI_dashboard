@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { provinceRankings, REGIONS, regionAverages, YEARS } from '@/data/dashboardData';
 import { subjectsForYear } from '@/data/dashboardSchema';
 import type { ProvinceRanking } from '@/types/dashboard';
+import { ChartAIInsight } from './ChartAIInsight';
+import { formatChartPoints } from './chartAI';
 import { ChartCard, SimpleBarChart, SimpleHorizontalBarChart } from './charts';
 import { DashboardShell } from './DashboardShell';
 import { FilterBar } from './FilterBar';
@@ -65,8 +67,20 @@ export function RegionTab() {
     const value = values.length > 0 ? values.reduce((sum, item) => sum + item, 0) / values.length : null;
     return { label: region.name, value: value === null ? null : Number(value.toFixed(2)) };
   });
-
-
+  const topProvincePoints = topRows.map(row => ({ label: row.province, value: row.average }));
+  const selectedSubjectName = subjectId === 'aggregate'
+    ? 'T\u1ed5ng h\u1ee3p'
+    : availableSubjects.find(subject => subject.id === subjectId)?.name ?? subjectId;
+  const selectedRegionName = regionId === 'all'
+    ? 'To\u00e0n qu\u1ed1c'
+    : REGIONS.find(region => region.id === regionId)?.name ?? regionId;
+  const filterContext = [
+    `N\u0103m: ${year}`,
+    `M\u00f4n h\u1ecdc: ${selectedSubjectName}`,
+    `V\u00f9ng mi\u1ec1n: ${selectedRegionName}`,
+    `X\u1ebfp h\u1ea1ng: ${direction === 'highest' ? 'Cao nh\u1ea5t' : 'Th\u1ea5p nh\u1ea5t'}`,
+    `Top N: ${topN}`,
+  ];
 
   return (
     <DashboardShell
@@ -123,13 +137,33 @@ export function RegionTab() {
       />
 
       <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-        <ChartCard title={`${direction === 'highest' ? 'Top' : 'Bottom'} tỉnh/thành theo điểm TB`}>
+        <ChartCard
+          title={`${direction === 'highest' ? 'Top' : 'Bottom'} tỉnh/thành theo điểm TB`}
+          action={(
+            <ChartAIInsight
+              title={`${direction === 'highest' ? 'Top' : 'Bottom'} tỉnh/thành theo điểm TB`}
+              filters={filterContext}
+              data={formatChartPoints(topProvincePoints)}
+              task="Hãy nhận xét các tỉnh/thành nổi bật theo điểm trung bình, nêu tỉnh cao/thấp nhất trong danh sách và khoảng cách đáng chú ý."
+            />
+          )}
+        >
           <SimpleHorizontalBarChart
             direction={direction}
-            points={topRows.map(row => ({ label: row.province, value: row.average }))}
+            points={topProvincePoints}
           />
         </ChartCard>
-        <ChartCard title="Điểm TB theo vùng miền">
+        <ChartCard
+          title="Điểm TB theo vùng miền"
+          action={(
+            <ChartAIInsight
+              title="Điểm TB theo vùng miền"
+              filters={filterContext}
+              data={formatChartPoints(regionPoints)}
+              task="Hãy so sánh điểm trung bình giữa các vùng miền, nêu vùng cao nhất, thấp nhất và mức chênh lệch đáng chú ý."
+            />
+          )}
+        >
           <SimpleBarChart points={regionPoints} color="#594DA3" />
         </ChartCard>
       </div>
