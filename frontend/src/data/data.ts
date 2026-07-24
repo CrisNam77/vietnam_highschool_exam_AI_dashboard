@@ -22672,6 +22672,188 @@ const data = {
       "average": 5.17
     }
   ],
+  "trackRegionAnalysis": [
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dbsh",
+      "regionName": "Đồng bằng sông Hồng",
+      "track": "KHTN",
+      "average": 6.783,
+      "candidateCount": 83811,
+      "share": 30.5
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dbsh",
+      "regionName": "Đồng bằng sông Hồng",
+      "track": "KHXH",
+      "average": 6.076,
+      "candidateCount": 191257,
+      "share": 69.5
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dbsh",
+      "regionName": "Đồng bằng sông Hồng",
+      "track": "all",
+      "average": 6.292,
+      "candidateCount": 275068,
+      "share": 100
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dnb",
+      "regionName": "Đông Nam Bộ",
+      "track": "KHTN",
+      "average": 6.565,
+      "candidateCount": 87769,
+      "share": 48.7
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dnb",
+      "regionName": "Đông Nam Bộ",
+      "track": "KHXH",
+      "average": 5.895,
+      "candidateCount": 92541,
+      "share": 51.3
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dnb",
+      "regionName": "Đông Nam Bộ",
+      "track": "all",
+      "average": 6.221,
+      "candidateCount": 180310,
+      "share": 100
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "btbtb",
+      "regionName": "Bắc Trung Bộ và Duyên hải miền Trung",
+      "track": "KHTN",
+      "average": 6.574,
+      "candidateCount": 56522,
+      "share": 29.6
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "btbtb",
+      "regionName": "Bắc Trung Bộ và Duyên hải miền Trung",
+      "track": "KHXH",
+      "average": 5.893,
+      "candidateCount": 134680,
+      "share": 70.4
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "btbtb",
+      "regionName": "Bắc Trung Bộ và Duyên hải miền Trung",
+      "track": "all",
+      "average": 6.095,
+      "candidateCount": 191202,
+      "share": 100
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dbscl",
+      "regionName": "Đồng bằng sông Cửu Long",
+      "track": "KHTN",
+      "average": 6.567,
+      "candidateCount": 49634,
+      "share": 35
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dbscl",
+      "regionName": "Đồng bằng sông Cửu Long",
+      "track": "KHXH",
+      "average": 5.96,
+      "candidateCount": 92124,
+      "share": 65
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "dbscl",
+      "regionName": "Đồng bằng sông Cửu Long",
+      "track": "all",
+      "average": 6.172,
+      "candidateCount": 141758,
+      "share": 100
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "tn",
+      "regionName": "Tây Nguyên",
+      "track": "KHTN",
+      "average": 6.517,
+      "candidateCount": 31675,
+      "share": 31.8
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "tn",
+      "regionName": "Tây Nguyên",
+      "track": "KHXH",
+      "average": 5.789,
+      "candidateCount": 68081,
+      "share": 68.2
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "tn",
+      "regionName": "Tây Nguyên",
+      "track": "all",
+      "average": 6.02,
+      "candidateCount": 99756,
+      "share": 100
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "tdmnpb",
+      "regionName": "Trung du và miền núi phía Bắc",
+      "track": "KHTN",
+      "average": 6.671,
+      "candidateCount": 20019,
+      "share": 16
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "tdmnpb",
+      "regionName": "Trung du và miền núi phía Bắc",
+      "track": "KHXH",
+      "average": 5.696,
+      "candidateCount": 105130,
+      "share": 84
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "regionId": "tdmnpb",
+      "regionName": "Trung du và miền núi phía Bắc",
+      "track": "all",
+      "average": 5.852,
+      "candidateCount": 125149,
+      "share": 100
+    }
+  ],
   "subjectDistributions": [
     {
       "year": 2022,

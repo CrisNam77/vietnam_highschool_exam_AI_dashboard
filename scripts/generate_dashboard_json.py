@@ -60,6 +60,11 @@ COMBINATIONS = [
 ]
 COMBO_IDS = [c["id"] for c in COMBINATIONS]
 
+TRACK_SUBJECT_COLUMNS = {
+    "KHTN": ["toan", "ngu_van", "ngoai_ngu", "vat_li", "hoa_hoc", "sinh_hoc"],
+    "KHXH": ["toan", "ngu_van", "ngoai_ngu", "lich_su", "dia_li", "gdcd"],
+}
+
 def clean_float(val):
     if pd.isna(val) or math.isnan(val) or math.isinf(val):
         return None
@@ -79,6 +84,63 @@ def normalize_program(value):
 def valid_mean(series):
     value = series.mean()
     return None if pd.isna(value) else float(value)
+
+
+def build_track_region_analysis(df: pd.DataFrame) -> list[dict]:
+    """Build a program-aware region comparison for the Simpson analysis."""
+    target = df[(df["nam"] == 2023) & (df["chuong_trinh"] == "CT2006")].copy()
+    if "ban" not in target.columns or target.empty:
+        return []
+
+    english_column = "diem_anh" if "diem_anh" in target.columns else "ngoai_ngu"
+    track_columns = {
+        track: [english_column if column == "ngoai_ngu" else column for column in columns]
+        for track, columns in TRACK_SUBJECT_COLUMNS.items()
+    }
+    rows: list[dict] = []
+
+    for region_name, region_df in target.groupby("vung_mien"):
+        region_id = CSV_REGION_TO_ID.get(str(region_name), "other")
+        track_frames: dict[str, pd.DataFrame] = {}
+        for track, columns in track_columns.items():
+            track_df = region_df[region_df["ban"] == track].copy()
+            if track_df.empty:
+                continue
+            row_scores = track_df[columns].mean(axis=1, skipna=True).dropna()
+            if row_scores.empty:
+                continue
+            track_frames[track] = row_scores.to_frame("score")
+
+        total_candidates = sum(len(frame) for frame in track_frames.values())
+        if total_candidates == 0:
+            continue
+
+        for track, frame in track_frames.items():
+            candidate_count = len(frame)
+            rows.append({
+                "year": 2023,
+                "program": "CT2006",
+                "regionId": region_id,
+                "regionName": str(region_name),
+                "track": track,
+                "average": round(float(frame["score"].mean()), 3),
+                "candidateCount": int(candidate_count),
+                "share": round(float(candidate_count / total_candidates * 100), 1),
+            })
+
+        weighted_sum = sum(float(frame["score"].sum()) for frame in track_frames.values())
+        rows.append({
+            "year": 2023,
+            "program": "CT2006",
+            "regionId": region_id,
+            "regionName": str(region_name),
+            "track": "all",
+            "average": round(weighted_sum / total_candidates, 3),
+            "candidateCount": int(total_candidates),
+            "share": 100,
+        })
+
+    return rows
 
 def generate_bins(score_series, min_score, max_score, step):
     counts, edges = np.histogram(score_series.dropna(), bins=np.arange(min_score, max_score + step + step/2, step))
@@ -263,6 +325,7 @@ def main():
         item["regionId"] = CSV_REGION_TO_ID.get(item["regionName"], "other")
 
     regionSubjectMatrix = [item for item in regionAverages if item["year"] == max(YEARS)]
+    trackRegionAnalysis = build_track_region_analysis(df)
 
     logging.info("Calculating distributions and detailed stats...")
     subjectDistributions = []
@@ -390,6 +453,7 @@ def main():
         "provinceRankings": provinceRankings,
         "regionAverages": regionAverages,
         "regionSubjectMatrix": regionSubjectMatrix,
+        "trackRegionAnalysis": trackRegionAnalysis,
         "subjectDistributions": subjectDistributions,
         "combinationDistributions": combinationDistributions,
         "combinationProvinceThresholds": combinationProvinceThresholds,

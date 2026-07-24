@@ -1,4 +1,4 @@
-export type Tab = 'overview' | 'trends' | 'distribution' | 'regions' | 'assistant';
+export type Tab = 'overview' | 'trends' | 'distribution' | 'regions' | 'analysis' | 'assistant';
 
 export type YearOption = 'all' | 2022 | 2023 | 2024 | 2025 | 2026;
 
@@ -67,6 +67,17 @@ export interface RegionMetric {
   subjectId: string;
   subjectName: string;
   average: number | null;
+}
+
+export interface TrackRegionMetric {
+  year: number;
+  program: Exclude<Program, 'all'>;
+  regionId: string;
+  regionName: string;
+  track: 'KHTN' | 'KHXH' | 'all';
+  average: number;
+  candidateCount: number;
+  share: number;
 }
 
 export interface ChartPoint {

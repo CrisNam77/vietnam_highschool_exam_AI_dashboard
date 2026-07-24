@@ -9,6 +9,7 @@ import type {
   ProvinceRanking,
   Region,
   RegionMetric,
+  TrackRegionMetric,
   Subject,
   SubjectMetric,
   SubjectYearMetric,
@@ -32,6 +33,7 @@ export const eightPlusRates = data.eightPlusRates as SubjectMetric[];
 export const provinceRankings = data.provinceRankings as ProvinceRanking[];
 export const regionAverages = data.regionAverages as RegionMetric[];
 export const regionSubjectMatrix = data.regionSubjectMatrix;
+export const trackRegionAnalysis = data.trackRegionAnalysis as TrackRegionMetric[];
 
 export const subjectDistributions = data.subjectDistributions as DistributionRecord[];
 export const combinationDistributions = data.combinationDistributions as DistributionRecord[];
