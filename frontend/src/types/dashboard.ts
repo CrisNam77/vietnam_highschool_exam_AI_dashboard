@@ -80,6 +80,15 @@ export interface TrackRegionMetric {
   share: number;
 }
 
+export interface TrackNationalComparison {
+  year: number;
+  program: Exclude<Program, 'all'>;
+  track: 'KHTN' | 'KHXH';
+  candidateCount: number;
+  rawMean: number;
+  relativeMean: number;
+}
+
 export interface ChartPoint {
   label: string;
   value: number | null;

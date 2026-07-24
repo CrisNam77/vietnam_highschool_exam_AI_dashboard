@@ -64,6 +64,10 @@ TRACK_SUBJECT_COLUMNS = {
     "KHTN": ["toan", "ngu_van", "ngoai_ngu", "vat_li", "hoa_hoc", "sinh_hoc"],
     "KHXH": ["toan", "ngu_van", "ngoai_ngu", "lich_su", "dia_li", "gdcd"],
 }
+TRACK_CORE_SUBJECT_COLUMNS = {
+    "KHTN": ["toan", "ngu_van", "vat_li", "hoa_hoc", "sinh_hoc"],
+    "KHXH": ["toan", "ngu_van", "lich_su", "dia_li", "gdcd"],
+}
 
 def clean_float(val):
     if pd.isna(val) or math.isnan(val) or math.isinf(val):
@@ -139,6 +143,39 @@ def build_track_region_analysis(df: pd.DataFrame) -> list[dict]:
             "candidateCount": int(total_candidates),
             "share": 100,
         })
+
+    return rows
+
+
+def build_track_national_comparison(df: pd.DataFrame) -> list[dict]:
+    """Compare raw five-subject means with within-subject standardized means."""
+    target = df[
+        (df["chuong_trinh"] == "CT2006")
+        & (df["nam"].isin([2022, 2023, 2024]))
+        & (df["ban"].isin(TRACK_CORE_SUBJECT_COLUMNS))
+    ].copy()
+    rows: list[dict] = []
+
+    for year, year_df in target.groupby("nam"):
+        national = df[(df["chuong_trinh"] == "CT2006") & (df["nam"] == year)]
+        means = national[list({column for columns in TRACK_CORE_SUBJECT_COLUMNS.values() for column in columns})].mean()
+        stds = national[list({column for columns in TRACK_CORE_SUBJECT_COLUMNS.values() for column in columns})].std(ddof=0)
+
+        for track, columns in TRACK_CORE_SUBJECT_COLUMNS.items():
+            complete = year_df[year_df["ban"] == track].dropna(subset=columns).copy()
+            if complete.empty:
+                continue
+            raw = complete[columns].mean(axis=1)
+            z_scores = (complete[columns] - means[columns]) / stds[columns]
+            relative = z_scores.mean(axis=1)
+            rows.append({
+                "year": int(year),
+                "program": "CT2006",
+                "track": track,
+                "candidateCount": int(len(complete)),
+                "rawMean": round(float(raw.mean()), 3),
+                "relativeMean": round(float(relative.mean()), 3),
+            })
 
     return rows
 
@@ -326,6 +363,7 @@ def main():
 
     regionSubjectMatrix = [item for item in regionAverages if item["year"] == max(YEARS)]
     trackRegionAnalysis = build_track_region_analysis(df)
+    trackNationalComparison = build_track_national_comparison(df)
 
     logging.info("Calculating distributions and detailed stats...")
     subjectDistributions = []
@@ -454,6 +492,7 @@ def main():
         "regionAverages": regionAverages,
         "regionSubjectMatrix": regionSubjectMatrix,
         "trackRegionAnalysis": trackRegionAnalysis,
+        "trackNationalComparison": trackNationalComparison,
         "subjectDistributions": subjectDistributions,
         "combinationDistributions": combinationDistributions,
         "combinationProvinceThresholds": combinationProvinceThresholds,

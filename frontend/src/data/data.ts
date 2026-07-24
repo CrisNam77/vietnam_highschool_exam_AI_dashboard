@@ -22854,6 +22854,56 @@ const data = {
       "share": 100
     }
   ],
+  "trackNationalComparison": [
+    {
+      "year": 2022,
+      "program": "CT2006",
+      "track": "KHTN",
+      "candidateCount": 315262,
+      "rawMean": 6.547,
+      "relativeMean": 0.16
+    },
+    {
+      "year": 2022,
+      "program": "CT2006",
+      "track": "KHXH",
+      "candidateCount": 553295,
+      "rawMean": 6.79,
+      "relativeMean": -0.001
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "track": "KHTN",
+      "candidateCount": 320351,
+      "rawMean": 6.829,
+      "relativeMean": 0.165
+    },
+    {
+      "year": 2023,
+      "program": "CT2006",
+      "track": "KHXH",
+      "candidateCount": 564430,
+      "rawMean": 6.707,
+      "relativeMean": 0.005
+    },
+    {
+      "year": 2024,
+      "program": "CT2006",
+      "track": "KHTN",
+      "candidateCount": 337070,
+      "rawMean": 6.9,
+      "relativeMean": 0.155
+    },
+    {
+      "year": 2024,
+      "program": "CT2006",
+      "track": "KHXH",
+      "candidateCount": 581200,
+      "rawMean": 7.128,
+      "relativeMean": 0.013
+    }
+  ],
   "subjectDistributions": [
     {
       "year": 2022,
