@@ -161,7 +161,7 @@ export function AnalyticalQuestionsTab() {
       <section className="space-y-4">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">1. So sánh KHTN và KHXH trên hai thước đo</h2>
-          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, giai đoạn 2022–2024 · 6 môn: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban</p>
+          <p className="mt-1 text-sm font-medium leading-6 text-[#64748B]">CT2006, giai đoạn 2022–2024<br />KHTN: Toán, Ngữ văn, Tiếng Anh, Vật lý, Hóa học, Sinh học<br />KHXH: Toán, Ngữ văn, Tiếng Anh, Lịch sử, Địa lý, GDCD</p>
           <p className="mt-2 max-w-4xl text-sm leading-6 text-[#475569]">Biểu đồ bên trái giữ nguyên thang điểm 10; biểu đồ bên phải chuẩn hóa từng môn theo mặt bằng quốc gia để so sánh vị trí tương đối.</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
@@ -183,7 +183,7 @@ export function AnalyticalQuestionsTab() {
       <section className="space-y-4">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">2. Đảo chiều thứ hạng giữa Đông Nam Bộ và Đồng bằng sông Cửu Long</h2>
-          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, năm 2023 · chỉ số 6 môn thống nhất với phân tích KHTN/KHXH</p>
+          <p className="mt-1 text-sm font-medium leading-6 text-[#64748B]">CT2006, năm 2023<br />KHTN: Toán, Ngữ văn, Tiếng Anh, Vật lý, Hóa học, Sinh học<br />KHXH: Toán, Ngữ văn, Tiếng Anh, Lịch sử, Địa lý, GDCD</p>
           <p className="mt-2 max-w-4xl text-sm leading-6 text-[#475569]">Đọc kết quả theo hai bước: so sánh từng ban trước, sau đó đối chiếu cột “Gộp chung” với cơ cấu thí sinh của mỗi vùng.</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
