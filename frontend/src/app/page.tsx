@@ -57,6 +57,7 @@ interface ChatSession {
   messages: Message[];
 }
 
+
 interface PendingReview {
   code: string;
   explanation: string;
@@ -254,6 +255,10 @@ function getSuggestedPrompts(messages: Message[]) {
     .sort((a, b) => a.score - b.score)
     .slice(0, SAMPLE_PROMPT_COUNT)
     .map(item => item.prompt);
+}
+
+function isDashboardChartPrompt(prompt: string) {
+  return prompt.trim().startsWith('Phân tích biểu đồ:');
 }
 
 function ensureInsightText(text?: string, prompt?: string) {
@@ -687,6 +692,28 @@ function ChatTab({
     setPending(null);
     setLoading(true);
     setError('');
+    if (isDashboardChartPrompt(prompt)) {
+      const chartInsight = await callApi('POST', '/api/ai/chart-insight', { prompt });
+      const insightError = getApiError(chartInsight);
+      if (insightError) {
+        setLoading(false);
+        setError(`Lỗi kết nối tới AI Backend (${BACKEND_LABEL}): ${insightError}`);
+        return;
+      }
+
+      const answer = compactGeminiError(chartInsight.answer ?? '').trim() || 'AI chưa trả về được nhận xét cho biểu đồ này.';
+      setLoading(false);
+      setMessages(prev => [...prev, { role: 'assistant', content: answer }]);
+      await callApi('POST', '/api/logs/event', {
+        prompt,
+        explanation: answer,
+        status: 'success',
+        output: answer,
+        event_type: 'chart_insight',
+      });
+      return;
+    }
+
     const gen = await callApi('POST', '/api/ai/generate', {
       prompt,
       history: getContextHistory(baseMessages ?? messages),
@@ -714,6 +741,7 @@ function ChatTab({
     setPending({ code: gen.code, explanation: safeExplanation, isFallbackInsight: insight.isFallback });
     setEditedCode(gen.code ?? '');
   }, [attachments, loading, messages]);
+
 
   const handleAttachmentUpload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -929,7 +957,7 @@ function ChatTab({
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#00195A] to-[#31327E] px-4 py-3 text-sm leading-relaxed text-white shadow-md shadow-[#00195A]/15 sm:px-5 sm:py-3.5">
+                      <div className="whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#00195A] to-[#31327E] px-4 py-3 text-sm leading-relaxed text-white shadow-md shadow-[#00195A]/15 sm:px-5 sm:py-3.5">
                         {msg.content}
                       </div>
                     )}
@@ -1508,6 +1536,7 @@ export default function Home() {
   const openDashboard = useCallback(() => {
     updateViewUrl({ dashboardTab, assistantOpen: false, activeTab });
   }, [activeTab, dashboardTab]);
+
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
