@@ -1,6 +1,7 @@
 import json
 import logging
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -267,6 +268,7 @@ def main():
     subjectDistributions = []
     combinationDistributions = []
     distributionStats = []
+    combinationProvinceThresholds = []
 
     for y in YEARS:
         df_y = df[df["nam"] == y]
@@ -352,6 +354,22 @@ def main():
                     "maxScoreCount": int((series == 30).sum()),
                 })
 
+                thresholds = np.arange(0, 30.25, 0.25)
+                for province, province_series in df_y.groupby("ten_tinh")[col_name]:
+                    scores = province_series.dropna().to_numpy(dtype=float)
+                    if len(scores) == 0:
+                        continue
+                    scores.sort()
+                    counts = len(scores) - np.searchsorted(scores, thresholds, side="left")
+                    combinationProvinceThresholds.append({
+                        "year": y,
+                        "province": str(province),
+                        "key": cid,
+                        "name": c["name"],
+                        "candidateCount": int(len(scores)),
+                        "counts": [int(count) for count in counts],
+                    })
+
     logging.info("Writing TS file...")
     
     out_path = Path("frontend/src/data/data.ts")
@@ -374,10 +392,17 @@ def main():
         "regionSubjectMatrix": regionSubjectMatrix,
         "subjectDistributions": subjectDistributions,
         "combinationDistributions": combinationDistributions,
+        "combinationProvinceThresholds": combinationProvinceThresholds,
         "distributionStats": distributionStats
     }
     
-    ts_content = f"const data = {json.dumps(final_data, ensure_ascii=False, indent=2)};\nexport default data;"
+    data_json = json.dumps(final_data, ensure_ascii=False, indent=2)
+    data_json = re.sub(
+        r'"counts": \[\n([\s\d,]+?)\n\s+\]',
+        lambda match: '"counts": [' + ', '.join(re.findall(r"\d+", match.group(1))) + ']',
+        data_json,
+    )
+    ts_content = f"const data = {data_json};\nexport default data;"
     out_path.write_text(ts_content, encoding="utf-8")
 
     logging.info(f"Successfully generated {out_path}")
