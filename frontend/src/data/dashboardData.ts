@@ -3,6 +3,7 @@ import { DASHBOARD_SUBJECTS } from './dashboardSchema';
 import type {
   KpiItem,
   CombinationOption,
+  CombinationProvinceThresholds,
   DistributionRecord,
   DistributionStats,
   ProvinceRanking,
@@ -34,4 +35,5 @@ export const regionSubjectMatrix = data.regionSubjectMatrix;
 
 export const subjectDistributions = data.subjectDistributions as DistributionRecord[];
 export const combinationDistributions = data.combinationDistributions as DistributionRecord[];
+export const combinationProvinceThresholds = data.combinationProvinceThresholds as CombinationProvinceThresholds[];
 export const distributionStats = data.distributionStats as DistributionStats[];
