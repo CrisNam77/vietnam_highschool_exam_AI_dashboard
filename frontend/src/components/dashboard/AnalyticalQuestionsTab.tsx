@@ -165,18 +165,18 @@ export function AnalyticalQuestionsTab() {
       <section className="space-y-4">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">1. KHTN hay KHXH: lợi thế của học lực hay lợi thế của thước đo?</h2>
-          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, giai đoạn 2022–2024 · đủ Toán, Ngữ văn và 3 môn chuyên ban</p>
+          <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, giai đoạn 2022–2024 · cùng chỉ số 6 môn với phân tích Simpson</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
           <ChartCard title="Điểm gốc trung bình theo ban">
             <TrackMetricChart metric="rawMean" min={6.3} max={7.3} ticks={[6.4, 6.6, 6.8, 7, 7.2]} title="Điểm gốc trung bình của KHTN và KHXH theo năm" />
           </ChartCard>
           <ChartCard title="Vị trí tương đối trong từng môn">
-            <TrackMetricChart metric="relativeMean" min={-0.05} max={0.2} ticks={[-0.05, 0, 0.05, 0.1, 0.15, 0.2]} title="Điểm z trung bình của KHTN và KHXH theo năm" />
+            <TrackMetricChart metric="relativeMean" min={-0.05} max={0.25} ticks={[-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25]} title="Điểm z trung bình của KHTN và KHXH theo năm" />
           </ChartCard>
         </div>
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-6 text-amber-900">
-          <strong>Điểm cần lưu ý:</strong> điểm gốc không cho cùng một câu trả lời với điểm tương đối. Điểm tương đối là trung bình z-score của 5 môn lõi, trong đó 0 biểu thị đúng mặt bằng của chính môn đó trong cùng năm. Vì vậy, KHXH có thể đạt điểm gốc cao hơn nhưng chỉ ở quanh mặt bằng nội bộ; ngược lại, KHTN có thể thấp hơn trên thang điểm gốc nhưng đứng cao hơn khi đã loại ảnh hưởng của độ khó và phân phối từng môn.
+          <strong>Điểm cần lưu ý:</strong> điểm gốc không cho cùng một câu trả lời với điểm tương đối. Hai chỉ số dùng cùng 6 môn: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban. Điểm tương đối là trung bình z-score, trong đó 0 biểu thị đúng mặt bằng của chính môn đó trong cùng năm. Vì vậy, KHXH có thể đạt điểm gốc cao hơn nhưng chỉ ở quanh mặt bằng nội bộ; ngược lại, KHTN có thể gần ngang hoặc thấp hơn trên thang điểm gốc nhưng đứng cao hơn khi đã loại ảnh hưởng của độ khó và phân phối từng môn.
         </div>
       </section>
 

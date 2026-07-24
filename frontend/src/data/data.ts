@@ -22859,49 +22859,49 @@ const data = {
       "year": 2022,
       "program": "CT2006",
       "track": "KHTN",
-      "candidateCount": 315262,
-      "rawMean": 6.547,
-      "relativeMean": 0.16
+      "candidateCount": 309162,
+      "rawMean": 6.438,
+      "relativeMean": 0.197
     },
     {
       "year": 2022,
       "program": "CT2006",
       "track": "KHXH",
-      "candidateCount": 553295,
-      "rawMean": 6.79,
-      "relativeMean": -0.001
+      "candidateCount": 549574,
+      "rawMean": 6.444,
+      "relativeMean": -0.039
     },
     {
       "year": 2023,
       "program": "CT2006",
       "track": "KHTN",
-      "candidateCount": 320351,
-      "rawMean": 6.829,
-      "relativeMean": 0.165
+      "candidateCount": 313095,
+      "rawMean": 6.731,
+      "relativeMean": 0.205
     },
     {
       "year": 2023,
       "program": "CT2006",
       "track": "KHXH",
-      "candidateCount": 564430,
-      "rawMean": 6.707,
-      "relativeMean": 0.005
+      "candidateCount": 559881,
+      "rawMean": 6.425,
+      "relativeMean": -0.034
     },
     {
       "year": 2024,
       "program": "CT2006",
       "track": "KHTN",
-      "candidateCount": 337070,
-      "rawMean": 6.9,
-      "relativeMean": 0.155
+      "candidateCount": 326997,
+      "rawMean": 6.791,
+      "relativeMean": 0.194
     },
     {
       "year": 2024,
       "program": "CT2006",
       "track": "KHXH",
-      "candidateCount": 581200,
-      "rawMean": 7.128,
-      "relativeMean": 0.013
+      "candidateCount": 574779,
+      "rawMean": 6.789,
+      "relativeMean": -0.028
     }
   ],
   "subjectDistributions": [

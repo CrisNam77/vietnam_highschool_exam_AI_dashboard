@@ -64,9 +64,9 @@ TRACK_SUBJECT_COLUMNS = {
     "KHTN": ["toan", "ngu_van", "ngoai_ngu", "vat_li", "hoa_hoc", "sinh_hoc"],
     "KHXH": ["toan", "ngu_van", "ngoai_ngu", "lich_su", "dia_li", "gdcd"],
 }
-TRACK_CORE_SUBJECT_COLUMNS = {
-    "KHTN": ["toan", "ngu_van", "vat_li", "hoa_hoc", "sinh_hoc"],
-    "KHXH": ["toan", "ngu_van", "lich_su", "dia_li", "gdcd"],
+TRACK_COMPARISON_SUBJECT_COLUMNS = {
+    "KHTN": ["toan", "ngu_van", "ngoai_ngu", "vat_li", "hoa_hoc", "sinh_hoc"],
+    "KHXH": ["toan", "ngu_van", "ngoai_ngu", "lich_su", "dia_li", "gdcd"],
 }
 
 def clean_float(val):
@@ -152,16 +152,16 @@ def build_track_national_comparison(df: pd.DataFrame) -> list[dict]:
     target = df[
         (df["chuong_trinh"] == "CT2006")
         & (df["nam"].isin([2022, 2023, 2024]))
-        & (df["ban"].isin(TRACK_CORE_SUBJECT_COLUMNS))
+        & (df["ban"].isin(TRACK_COMPARISON_SUBJECT_COLUMNS))
     ].copy()
     rows: list[dict] = []
 
     for year, year_df in target.groupby("nam"):
         national = df[(df["chuong_trinh"] == "CT2006") & (df["nam"] == year)]
-        means = national[list({column for columns in TRACK_CORE_SUBJECT_COLUMNS.values() for column in columns})].mean()
-        stds = national[list({column for columns in TRACK_CORE_SUBJECT_COLUMNS.values() for column in columns})].std(ddof=0)
+        means = national[list({column for columns in TRACK_COMPARISON_SUBJECT_COLUMNS.values() for column in columns})].mean()
+        stds = national[list({column for columns in TRACK_COMPARISON_SUBJECT_COLUMNS.values() for column in columns})].std(ddof=0)
 
-        for track, columns in TRACK_CORE_SUBJECT_COLUMNS.items():
+        for track, columns in TRACK_COMPARISON_SUBJECT_COLUMNS.items():
             complete = year_df[year_df["ban"] == track].dropna(subset=columns).copy()
             if complete.empty:
                 continue
