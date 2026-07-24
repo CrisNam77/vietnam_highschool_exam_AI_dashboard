@@ -155,16 +155,16 @@ function TrackComposition() {
 export function AnalyticalQuestionsTab() {
   return (
     <DashboardShell
-      title="Phân tích chuyên sâu"
-      question="Đặt kết quả gốc cạnh thước đo tương đối và cơ cấu thí sinh để kiểm tra những kết luận có thể bị che khuất bởi một chỉ số tổng hợp."
+      title="Phân tích"
+      question="Đối chiếu kết quả gốc, vị trí tương đối và cơ cấu thí sinh để đọc đầy đủ hơn các khác biệt trong dữ liệu."
     >
       <div className="rounded-2xl border border-[#AD88F1]/40 bg-[#F3F0FF] px-5 py-4 text-sm leading-6 text-[#31327E]">
-        Hai câu hỏi dưới đây sử dụng cùng dữ liệu dashboard nhưng nhìn từ hai góc khác nhau: câu thứ nhất kiểm tra sự khác biệt giữa điểm gốc và vị trí tương đối; câu thứ hai kiểm tra sự thay đổi thứ hạng sau khi gộp các nhóm thí sinh.
+        Phần này trình bày hai phân tích bổ sung cho các chỉ số tổng hợp. Phân tích thứ nhất đối chiếu điểm gốc với vị trí tương đối theo từng môn; phân tích thứ hai cho thấy cơ cấu thí sinh có thể làm thay đổi thứ hạng khi các nhóm được gộp chung.
       </div>
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">1. KHTN hay KHXH: điểm gốc gần nhau, vị trí tương đối có khác?</h2>
+          <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">1. So sánh KHTN và KHXH trên hai thước đo</h2>
           <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, giai đoạn 2022–2024 · cùng chỉ số 6 môn với phân tích Simpson</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
@@ -176,13 +176,13 @@ export function AnalyticalQuestionsTab() {
           </ChartCard>
         </div>
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-6 text-amber-900">
-          <strong>Cách đọc kết quả:</strong> hai biểu đồ dùng cùng 6 môn: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban. Điểm gốc trả lời câu hỏi “ban nào đạt nhiều điểm hơn trên thang 10?”, còn điểm tương đối trả lời câu hỏi “ban nào đứng cao hơn so với mặt bằng của chính từng môn?”. Mốc 0 trên biểu đồ thứ hai là mặt bằng quốc gia của các môn trong cùng năm.
+          <strong>Cách đọc kết quả:</strong> hai biểu đồ dùng cùng 6 môn: Toán, Ngữ văn, Tiếng Anh và ba môn chuyên ban. Điểm gốc cho biết ban nào có mức điểm cao hơn trên thang 10; điểm tương đối cho biết ban nào đứng cao hơn so với mặt bằng của chính từng môn. Mốc 0 trên biểu đồ thứ hai là mặt bằng quốc gia của các môn trong cùng năm.
         </div>
       </section>
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">2. Vì sao Đông Nam Bộ thấp hơn Đồng bằng sông Cửu Long ở cả KHTN và KHXH, nhưng lại cao hơn khi gộp chung?</h2>
+          <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">2. Đảo chiều thứ hạng giữa Đông Nam Bộ và Đồng bằng sông Cửu Long</h2>
           <p className="mt-1 text-sm font-medium text-[#64748B]">CT2006, năm 2023 · so sánh KHTN, KHXH và kết quả gộp</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">

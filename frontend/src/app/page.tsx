@@ -1617,7 +1617,7 @@ export default function Home() {
             </button>
             <button onClick={() => openDashboardTab('analysis')} className={`sidebar-nav-item ${dashboardTab === 'analysis' ? 'sidebar-item-active text-white' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'}`}>
               <SidebarIcon name="chart" />
-              <span>PhÃ¢n tÃ­ch chuyÃªn sÃ¢u</span>
+              <span>Phân tích</span>
             </button>
             <button onClick={() => openAssistantTab('chat')} className="sidebar-nav-item text-slate-400 hover:bg-white/5 hover:text-slate-200">
               <SidebarIcon name="data" />
