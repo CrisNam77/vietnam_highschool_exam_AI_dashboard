@@ -19,19 +19,19 @@ const metricLabels: Record<MetricKey, string> = {
 };
 
 const subjectPalette: Record<string, string> = {
-  toan: '#00195A',
-  ngu_van: '#31327E',
-  tieng_anh: '#594DA3',
-  vat_li: '#826ACA',
-  hoa_hoc: '#AD88F1',
-  sinh_hoc: '#7C3AED',
-  lich_su: '#4F46E5',
-  dia_li: '#2563EB',
-  gdcd: '#0F766E',
-  tin_hoc: '#0891B2',
-  cong_nghe_cn: '#EA580C',
-  cong_nghe_nn: '#65A30D',
-  gd_ktpl: '#0E7490',
+  toan: '#1F77B4',
+  ngu_van: '#FF7F0E',
+  tieng_anh: '#2CA02C',
+  vat_li: '#D62728',
+  hoa_hoc: '#9467BD',
+  sinh_hoc: '#8C564B',
+  lich_su: '#E377C2',
+  dia_li: '#7F7F7F',
+  gdcd: '#BCBD22',
+  tin_hoc: '#17BECF',
+  cong_nghe_cn: '#393B79',
+  cong_nghe_nn: '#637939',
+  gd_ktpl: '#8C6D31',
 };
 
 const metricValueMode: Record<MetricKey, 'score' | 'percent' | 'count'> = {
