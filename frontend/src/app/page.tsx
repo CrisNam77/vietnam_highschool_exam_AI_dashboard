@@ -10,6 +10,7 @@ import tsx from 'react-syntax-highlighter/dist/cjs/languages/prism/tsx';
 import python from 'react-syntax-highlighter/dist/cjs/languages/prism/python';
 import bash from 'react-syntax-highlighter/dist/cjs/languages/prism/bash';
 import { DistributionTab } from '@/components/dashboard/DistributionTab';
+import { AnalyticalQuestionsTab } from '@/components/dashboard/AnalyticalQuestionsTab';
 import { OverviewTab } from '@/components/dashboard/OverviewTab';
 import { RegionTab } from '@/components/dashboard/RegionTab';
 import { SubjectTrendTab } from '@/components/dashboard/SubjectTrendTab';
@@ -1362,7 +1363,7 @@ function HistoryTab() {
 // ── Main Page ─────────────────────────────────────────────
 type AssistantTab = 'chat' | 'history' | 'api';
 const CHAT_SESSIONS_KEY = 'examdata_ai_chat_sessions';
-const DASHBOARD_TABS: DashboardTab[] = ['overview', 'trends', 'distribution', 'regions'];
+const DASHBOARD_TABS: DashboardTab[] = ['overview', 'trends', 'distribution', 'regions', 'analysis'];
 const ASSISTANT_TABS: AssistantTab[] = ['chat', 'history', 'api'];
 const EMPTY_CHAT_SESSION: ChatSession = {
   id: 'chat-empty',
@@ -1614,6 +1615,10 @@ export default function Home() {
               <SidebarIcon name="map" />
               <span>Địa phương & Vùng miền</span>
             </button>
+            <button onClick={() => openDashboardTab('analysis')} className={`sidebar-nav-item ${dashboardTab === 'analysis' ? 'sidebar-item-active text-white' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'}`}>
+              <SidebarIcon name="chart" />
+              <span>PhÃ¢n tÃ­ch chuyÃªn sÃ¢u</span>
+            </button>
             <button onClick={() => openAssistantTab('chat')} className="sidebar-nav-item text-slate-400 hover:bg-white/5 hover:text-slate-200">
               <SidebarIcon name="data" />
               <span>Trợ lý AI</span>
@@ -1630,6 +1635,7 @@ export default function Home() {
               {dashboardTab === 'trends' && <SubjectTrendTab />}
               {dashboardTab === 'distribution' && <DistributionTab />}
               {dashboardTab === 'regions' && <RegionTab />}
+              {dashboardTab === 'analysis' && <AnalyticalQuestionsTab />}
             </div>
           </div>
         </main>
