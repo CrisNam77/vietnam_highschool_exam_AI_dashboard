@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import {
   combinationDistributions,
+  combinationProvinceThresholds,
   COMBINATIONS,
   distributionStats,
   subjectDistributions,
@@ -18,9 +19,16 @@ import type {
 } from '@/types/dashboard';
 import { DashboardShell } from './DashboardShell';
 import { FilterBar } from './FilterBar';
+import { ChartCard, SimpleBarChart } from './charts';
 
 const primaryColor = '#594DA3';
 const compareColor = '#AD88F1';
+const ALL_PROVINCES = 'all';
+const SCORE_STEP = 0.25;
+
+const PROVINCE_OPTIONS = Array.from(new Set(combinationProvinceThresholds.map(row => row.province)))
+  .sort((a, b) => a.localeCompare(b, 'vi'));
+
 
 type HistogramTooltip = {
   x: number;
@@ -349,6 +357,143 @@ function CompareTable({ current, compare }: { current: DistributionStats; compar
   );
 }
 
+
+function normalizeThreshold(value: number) {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(30, Math.max(0, Math.round(value / SCORE_STEP) * SCORE_STEP));
+}
+
+function getThresholdCount(year: number, combinationKey: string, province: string, threshold: number) {
+  const thresholdScore = normalizeThreshold(threshold);
+  const rows = combinationProvinceThresholds.filter(row => (
+    row.year === year
+    && row.key === combinationKey
+    && (province === ALL_PROVINCES || row.province === province)
+  ));
+
+  if (rows.length === 0) return { count: 0, sample: 0, rate: 0 };
+
+  const thresholdIndex = Math.round(thresholdScore / SCORE_STEP);
+  const count = rows.reduce((sum, row) => sum + (row.counts[thresholdIndex] ?? 0), 0);
+  const sample = rows.reduce((sum, row) => sum + row.candidateCount, 0);
+
+  return {
+    count,
+    sample,
+    rate: sample > 0 ? (count / sample) * 100 : 0,
+  };
+}
+
+function WhatIfAdmissionPanel() {
+  const [year, setYear] = useState(2026);
+  const [combinationKey, setCombinationKey] = useState('a00');
+  const [province, setProvince] = useState(ALL_PROVINCES);
+  const [threshold, setThreshold] = useState(24);
+  const thresholdScore = normalizeThreshold(threshold);
+  const currentStats = getThresholdCount(year, combinationKey, province, thresholdScore);
+  const selectedProvinceLabel = province === ALL_PROVINCES ? 'Cả nước' : province;
+  const yearPoints = YEARS.map(item => {
+    const stats = getThresholdCount(item, combinationKey, province, thresholdScore);
+    return { label: String(item), value: stats.sample > 0 ? stats.count : null };
+  });
+  const selectedCombination = COMBINATIONS.find(item => item.id === combinationKey);
+
+  return (
+    <section className="space-y-5 pt-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-extrabold text-[#00195A]">Giả lập ngưỡng điểm xét tuyển</h3>
+          <p className="mt-1 max-w-3xl text-sm font-medium text-[#64748B]">
+            Chọn năm, tỉnh/thành, tổ hợp và ngưỡng điểm để đếm trực tiếp số thí sinh đạt mức điểm đó.
+          </p>
+        </div>
+      </div>
+      <FilterBar
+        controls={[
+          {
+            label: 'Năm',
+            value: String(year),
+            options: YEARS.map(item => ({ label: String(item), value: String(item) })),
+            onChange: value => setYear(Number(value)),
+          },
+          {
+            label: 'Tỉnh/thành',
+            value: province,
+            options: [
+              { label: 'Cả nước', value: ALL_PROVINCES },
+              ...PROVINCE_OPTIONS.map(item => ({ label: item, value: item })),
+            ],
+            onChange: setProvince,
+          },
+          {
+            label: 'Tổ hợp',
+            value: combinationKey,
+            options: COMBINATIONS.map(item => ({ label: item.name, value: item.id, description: item.subjects })),
+            onChange: setCombinationKey,
+          },
+        ]}
+        onReset={() => {
+          setYear(2026);
+          setProvince(ALL_PROVINCES);
+          setCombinationKey('a00');
+          setThreshold(24);
+        }}
+      />
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
+          <div>
+            <label className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#64748B]">Ngưỡng điểm</label>
+            <div className="mt-3 flex items-center gap-3">
+              <input
+                type="range"
+                min="0"
+                max="30"
+                step="0.25"
+                value={thresholdScore}
+                onChange={event => setThreshold(normalizeThreshold(Number(event.target.value)))}
+                className="w-full accent-[#594DA3]"
+              />
+              <input
+                type="number"
+                min="0"
+                max="30"
+                step="0.25"
+                value={thresholdScore}
+                onChange={event => setThreshold(normalizeThreshold(Number(event.target.value)))}
+                className="h-10 w-20 rounded-lg border border-slate-200 px-2 text-right text-sm font-extrabold text-[#31327E] outline-none focus:border-[#826ACA]"
+              />
+            </div>
+            {selectedCombination && <p className="mt-3 text-xs font-bold text-[#64748B]">{selectedCombination.name} - {selectedCombination.subjects}</p>}
+            <p className="mt-2 text-xs font-semibold text-[#64748B]">
+              {province === ALL_PROVINCES ? 'Đếm trực tiếp tất cả thí sinh có điểm tổ hợp đạt ngưỡng.' : 'Đếm trực tiếp thí sinh của tỉnh/thành có điểm tổ hợp đạt ngưỡng.'}
+            </p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-sky-200 bg-sky-50 p-4">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-sky-700">Đạt ngưỡng</div>
+              <div className="mt-2 text-2xl font-extrabold text-[#00195A]">{currentStats.count.toLocaleString('vi-VN')}</div>
+              <div className="mt-1 text-xs font-semibold text-[#64748B]">thí sinh</div>
+            </div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-emerald-700">Tỷ lệ</div>
+              <div className="mt-2 text-2xl font-extrabold text-[#00195A]">{currentStats.rate.toFixed(2)}%</div>
+              <div className="mt-1 text-xs font-semibold text-[#64748B]">trong mẫu đang lọc</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#64748B]">Mẫu đủ tổ hợp</div>
+              <div className="mt-2 text-2xl font-extrabold text-[#00195A]">{currentStats.sample.toLocaleString('vi-VN')}</div>
+              <div className="mt-1 text-xs font-semibold text-[#64748B]">{selectedProvinceLabel}, năm {year}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <ChartCard title={`Số thí sinh đạt từ ${thresholdScore.toFixed(2)} điểm theo năm - ${selectedProvinceLabel}`}>
+        <SimpleBarChart points={yearPoints} color="#0E7490" />
+      </ChartCard>
+    </section>
+  );
+}
+
 function combinationDescription(key: string) {
   return COMBINATIONS.find(combination => combination.id === key)?.subjects;
 }
@@ -426,6 +571,8 @@ export function DistributionTab() {
           </div>
         )}
       </section>
+
+      <WhatIfAdmissionPanel />
 
       <section className="space-y-5 pt-2">
         <h3 className="text-lg font-extrabold text-[#00195A]">So sánh phân phối theo năm</h3>

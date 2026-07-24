@@ -137,3 +137,12 @@ export interface DistributionRecord {
   binSize: number;
   bins: DistributionBin[];
 }
+
+export interface CombinationProvinceThresholds {
+  year: number;
+  province: string;
+  key: string;
+  name: string;
+  candidateCount: number;
+  counts: number[];
+}
