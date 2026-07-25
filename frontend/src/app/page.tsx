@@ -1098,20 +1098,6 @@ function ChatTab({
       )}
 
       <div className="mt-auto bg-gradient-to-t from-[#F5F7FB] via-[#F5F7FB] to-transparent px-3 pb-3 pt-8 sm:px-4 sm:pb-4">
-        {!isEmpty && suggestedPrompts.length > 0 && (
-          <div className="mx-auto mb-2 flex max-w-5xl flex-wrap justify-center gap-2 px-1">
-            {suggestedPrompts.map((p, i) => (
-              <button
-                key={i}
-                onClick={() => sendPrompt(p)}
-                disabled={loading}
-                className="min-h-[5.25rem] w-full whitespace-normal break-words rounded-2xl border border-[#DDE3EE] bg-white/90 px-3 py-2.5 text-left text-[11px] font-semibold leading-4 text-[#6F7C91] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#C7B7F5] hover:bg-[#F3F0FF] hover:text-[#071636] disabled:cursor-not-allowed disabled:opacity-50 sm:w-[20rem] lg:w-[18rem]"
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-        )}
         <div className="input-glow mx-auto flex max-w-3xl items-end gap-2 rounded-[1.4rem] border border-[#DDE3EE] bg-white px-3 py-2.5 shadow-xl shadow-slate-300/30 transition-all sm:rounded-3xl sm:px-4 sm:py-3">
           <input
             ref={fileInputRef}
