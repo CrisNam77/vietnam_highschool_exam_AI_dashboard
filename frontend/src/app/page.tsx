@@ -94,30 +94,15 @@ type MarkdownCodeProps = ComponentPropsWithoutRef<'code'> & {
 };
 
 const SAMPLE_PROMPTS = [
-  'Vẽ biểu đồ phổ điểm môn Toán năm 2024',
-  'Phân tích tương quan điểm Toán và Văn',
-  'Top 10 tỉnh có điểm trung bình cao nhất',
-  'So sánh điểm trung bình Toán theo vùng miền năm 2024',
-  'Tỉnh nào có tỷ lệ điểm Văn từ 8 trở lên cao nhất?',
-  'Phổ điểm môn Tiếng Anh thay đổi thế nào qua các năm?',
-  'Tìm các tỉnh có điểm Lý lệch nhiều so với trung bình cả nước',
-  'Nhóm tổ hợp A00 có xu hướng điểm ra sao?',
-  'So sánh điểm trung bình khối D01 giữa Hà Nội và TP.HCM',
-  'Môn nào có nhiều điểm 10 nhất trong năm gần nhất?',
-  'Vẽ heatmap tương quan giữa các môn thi',
-  'Phân tích nhóm thí sinh điểm Toán cao nhưng Văn thấp',
-  'Top 5 tỉnh tăng điểm trung bình mạnh nhất so với năm trước',
-  'Tỷ lệ thí sinh dưới điểm liệt theo từng môn là bao nhiêu?',
-  'So sánh phân phối điểm Sinh giữa miền Bắc và miền Nam',
-  'Tỉnh nào có độ phân tán điểm Toán lớn nhất?',
-  'Nhận xét xu hướng điểm trung bình các môn tự nhiên',
-  'Vẽ boxplot điểm Hóa theo vùng miền',
-  'Các môn nào có phân phối lệch trái hoặc lệch phải rõ nhất?',
-  'So sánh top tỉnh theo điểm trung bình tiếng Anh',
+  'So sánh xu hướng điểm trung bình Toán, Ngữ văn và Ngoại ngữ toàn quốc từ 2022 đến 2026; tách riêng giai đoạn CT2006 và CT2018 nếu dữ liệu có khác chương trình.',
+  'Tỉnh/thành nào có mức chênh lệch lớn nhất giữa điểm trung bình Toán và Ngữ văn trong năm gần nhất? Vẽ top 10 và nhận xét nhóm lệch về tự nhiên hoặc xã hội.',
+  'Phân tích tỷ lệ thí sinh đạt điểm giỏi từ 8 trở lên và tỷ lệ dưới điểm liệt theo từng môn trong năm gần nhất; môn nào phân hóa mạnh nhất?',
+  'So sánh phân phối điểm Tiếng Anh giữa Hà Nội, TP.HCM và toàn quốc trong năm gần nhất bằng histogram dạng đường viền; nêu trung vị, độ phân tán và tỷ lệ đạt từ 8 điểm trở lên.',
+  'Kiểm tra tương quan giữa các môn trong tổ hợp A00 và D01; tổ hợp nào có quan hệ điểm chặt hơn và điều đó gợi ý gì về đặc điểm thí sinh?',
 ];
 const MAX_CONTEXT_MESSAGES = 10;
 const MAX_CONTEXT_TEXT_LENGTH = 1200;
-const SAMPLE_PROMPT_COUNT = 6;
+const SAMPLE_PROMPT_COUNT = 5;
 const MAX_SAVED_SESSIONS = 30;
 const MAX_SAVED_MESSAGES_PER_SESSION = 24;
 const MAX_SAVED_MESSAGE_TEXT_LENGTH = 5000;
@@ -230,32 +215,8 @@ function compactSessionForStorage(session: ChatSession): ChatSession {
   };
 }
 
-function normalizePromptText(text: string) {
-  return text.trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function hashText(text: string) {
-  let hash = 0;
-  for (let i = 0; i < text.length; i += 1) {
-    hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
-  }
-  return Math.abs(hash);
-}
-
-function getSuggestedPrompts(messages: Message[]) {
-  const askedPrompts = new Set(
-    messages
-      .filter(message => message.role === 'user')
-      .map(message => normalizePromptText(message.content))
-  );
-  const seed = hashText(messages.map(message => message.content).join('|'));
-
-  return SAMPLE_PROMPTS
-    .filter(prompt => !askedPrompts.has(normalizePromptText(prompt)))
-    .map((prompt, index) => ({ prompt, score: hashText(`${seed}:${index}:${prompt}`) }))
-    .sort((a, b) => a.score - b.score)
-    .slice(0, SAMPLE_PROMPT_COUNT)
-    .map(item => item.prompt);
+function getSuggestedPrompts() {
+  return SAMPLE_PROMPTS.slice(0, SAMPLE_PROMPT_COUNT);
 }
 
 function isDashboardChartPrompt(prompt: string) {
@@ -886,7 +847,7 @@ function ChatTab({
   };
 
   const isEmpty = messages.length === 0 && !pending && !loading;
-  const suggestedPrompts = getSuggestedPrompts(messages);
+  const suggestedPrompts = getSuggestedPrompts();
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -897,10 +858,10 @@ function ChatTab({
           </div>
           <h2 className="mb-2 text-2xl font-bold tracking-tight text-[#071636] sm:text-3xl">Bạn muốn phân tích gì?</h2>
           <p className="max-w-md text-sm leading-6 text-[#6F7C91]">Hỏi tự nhiên về điểm thi, mình sẽ chuẩn bị mã để bạn duyệt trước khi chạy.</p>
-          <div className="mt-7 grid w-full max-w-6xl grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="mt-7 flex w-full max-w-5xl flex-wrap justify-center gap-3">
             {suggestedPrompts.map((p, i) => (
               <button key={i} onClick={() => sendPrompt(p)}
-                className="prompt-starter min-h-12 w-full rounded-2xl border border-[#DDE3EE] bg-white px-4 py-3 text-left text-[12px] font-semibold leading-5 text-[#6F7C91] shadow-sm transition-all hover:border-[#C7B7F5] hover:bg-[#F3F0FF] hover:text-[#071636] lg:text-[13px]">
+                className="prompt-starter min-h-[5.75rem] w-full whitespace-normal break-words rounded-2xl border border-[#DDE3EE] bg-white px-4 py-3 text-left text-[11px] font-semibold leading-4 text-[#6F7C91] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#C7B7F5] hover:bg-[#F3F0FF] hover:text-[#071636] sm:w-[22rem] sm:text-[12px] sm:leading-5 lg:w-[18.75rem]">
                 {p}
               </button>
             ))}
@@ -1138,13 +1099,13 @@ function ChatTab({
 
       <div className="mt-auto bg-gradient-to-t from-[#F5F7FB] via-[#F5F7FB] to-transparent px-3 pb-3 pt-8 sm:px-4 sm:pb-4">
         {!isEmpty && suggestedPrompts.length > 0 && (
-          <div className="mx-auto mb-2 grid max-w-5xl grid-cols-1 gap-2 px-1 md:grid-cols-3">
-            {suggestedPrompts.slice(0, 3).map((p, i) => (
+          <div className="mx-auto mb-2 flex max-w-5xl flex-wrap justify-center gap-2 px-1">
+            {suggestedPrompts.map((p, i) => (
               <button
                 key={i}
                 onClick={() => sendPrompt(p)}
                 disabled={loading}
-                className="min-h-10 rounded-full border border-[#DDE3EE] bg-white/90 px-3 py-1.5 text-left text-[11px] font-semibold leading-4 text-[#6F7C91] shadow-sm transition-all hover:border-[#C7B7F5] hover:bg-[#F3F0FF] hover:text-[#071636] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[5.25rem] w-full whitespace-normal break-words rounded-2xl border border-[#DDE3EE] bg-white/90 px-3 py-2.5 text-left text-[11px] font-semibold leading-4 text-[#6F7C91] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#C7B7F5] hover:bg-[#F3F0FF] hover:text-[#071636] disabled:cursor-not-allowed disabled:opacity-50 sm:w-[20rem] lg:w-[18rem]"
               >
                 {p}
               </button>
