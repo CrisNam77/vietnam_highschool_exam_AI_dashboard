@@ -2,6 +2,7 @@
 
 import { trackNationalComparison, trackRegionAnalysis } from '@/data/dashboardData';
 import { ChartCard } from './charts';
+import { ChartAIInsight } from './ChartAIInsight';
 import { DashboardShell } from './DashboardShell';
 
 const years = [2022, 2023, 2024];
@@ -22,6 +23,38 @@ function formatPercent(value: number) {
   return `${value.toFixed(1).replace('.', ',')}%`;
 }
 
+function formatTrackMetricData(metric: 'rawMean' | 'relativeMean') {
+  return comparisonRows
+    .map(row => `- ${row.year} ${trackLabels[row.track]}: ${metric === 'rawMean' ? formatScore(row.rawMean) : formatPrecise(row.relativeMean)}`)
+    .join('\n');
+}
+
+function formatRegionAverageData() {
+  return regionIds
+    .flatMap(regionId => {
+      const rows = trackRegionAnalysis.filter(row => row.regionId === regionId);
+      return rows.map(row => `- ${row.regionName} ${trackLabels[row.track]}: ${formatScore(row.average)}`);
+    })
+    .join('\n');
+}
+
+function formatRegionCompositionData() {
+  return regionIds
+    .flatMap(regionId => {
+      const rows = trackRegionAnalysis.filter(row => row.regionId === regionId);
+      return rows
+        .filter(row => row.track !== 'all')
+        .map(row => `- ${row.regionName} ${trackLabels[row.track]}: ${formatPercent(row.share)}`);
+    })
+    .join('\n');
+}
+
+const analysisFilterContext = [
+  'Tab: Phân tích',
+  'Phạm vi: dữ liệu CT2006 được dùng trong các câu hỏi phân tích',
+  'Giai đoạn câu hỏi 1: 2022-2024',
+  'Phạm vi câu hỏi 2: năm 2023, Đông Nam Bộ và Đồng bằng sông Cửu Long',
+];
 function TrackMetricChart({ metric, min, max, ticks, title }: { metric: 'rawMean' | 'relativeMean'; min: number; max: number; ticks: number[]; title: string }) {
   const width = 760;
   const height = 340;
@@ -166,13 +199,33 @@ export function AnalyticalQuestionsTab() {
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
           <div className="space-y-2">
-            <ChartCard title="Điểm gốc trung bình theo ban">
+            <ChartCard
+              title="Điểm gốc trung bình theo ban"
+              action={(
+                <ChartAIInsight
+                  title="Điểm gốc trung bình theo ban"
+                  filters={analysisFilterContext}
+                  data={formatTrackMetricData('rawMean')}
+                  task="Hãy so sánh điểm gốc trung bình giữa KHTN và KHXH trong giai đoạn 2022-2024, nêu năm cao/thấp và khoảng cách đáng chú ý."
+                />
+              )}
+            >
               <TrackMetricChart metric="rawMean" min={6.3} max={7.3} ticks={[6.4, 6.6, 6.8, 7, 7.2]} title="Điểm gốc trung bình của KHTN và KHXH theo năm" />
             </ChartCard>
             <p className="px-1 text-xs leading-5 text-[#64748B]">Đơn vị: điểm trung bình trên thang 10. Chỉ số này phản ánh mức điểm quan sát trực tiếp.</p>
           </div>
           <div className="space-y-2">
-            <ChartCard title="Vị trí tương đối trong từng môn">
+            <ChartCard
+              title="Vị trí tương đối trong từng môn"
+              action={(
+                <ChartAIInsight
+                  title="Vị trí tương đối trong từng môn"
+                  filters={analysisFilterContext}
+                  data={formatTrackMetricData('relativeMean')}
+                  task="Hãy phân tích z-score trung bình của KHTN và KHXH, chỉ ra ban nào có vị trí tương đối tốt hơn và xu hướng qua từng năm."
+                />
+              )}
+            >
               <TrackMetricChart metric="relativeMean" min={-0.05} max={0.25} ticks={[-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25]} title="Điểm z trung bình của KHTN và KHXH theo năm" />
             </ChartCard>
             <p className="px-1 text-xs leading-5 text-[#64748B]">Đơn vị: z-score trung bình. Giá trị dương cho biết kết quả cao hơn mặt bằng của chính môn thi.</p>
@@ -188,7 +241,17 @@ export function AnalyticalQuestionsTab() {
         </div>
         <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
           <div className="space-y-2">
-            <ChartCard title="Điểm theo ban và sau khi gộp">
+            <ChartCard
+              title="Điểm theo ban và sau khi gộp"
+              action={(
+                <ChartAIInsight
+                  title="Điểm theo ban và sau khi gộp"
+                  filters={analysisFilterContext}
+                  data={formatRegionAverageData()}
+                  task="Hãy phân tích hiện tượng đảo chiều giữa điểm từng ban và điểm gộp của Đông Nam Bộ so với Đồng bằng sông Cửu Long."
+                />
+              )}
+            >
               <TrackComparisonChart />
               <div className="mt-2 flex flex-wrap gap-4 text-xs font-bold text-[#64748B]">
                 {Object.entries(trackLabels).map(([track, label]) => (
@@ -199,7 +262,17 @@ export function AnalyticalQuestionsTab() {
             <p className="px-1 text-xs leading-5 text-[#64748B]">“Gộp chung” là trung bình có trọng số theo số lượng thí sinh của KHTN và KHXH trong từng vùng.</p>
           </div>
           <div className="space-y-2">
-            <ChartCard title="Cơ cấu thí sinh theo ban">
+            <ChartCard
+              title="Cơ cấu thí sinh theo ban"
+              action={(
+                <ChartAIInsight
+                  title="Cơ cấu thí sinh theo ban"
+                  filters={analysisFilterContext}
+                  data={formatRegionCompositionData()}
+                  task="Hãy phân tích tỷ trọng KHTN/KHXH của hai vùng và giải thích vì sao cơ cấu thí sinh ảnh hưởng đến điểm gộp."
+                />
+              )}
+            >
               <TrackComposition />
             </ChartCard>
             <p className="px-1 text-xs leading-5 text-[#64748B]">Trong mỗi vùng, tỷ trọng KHTN và KHXH cộng lại 100%; đây là cơ cấu dùng để giải thích sự thay đổi của điểm gộp.</p>
