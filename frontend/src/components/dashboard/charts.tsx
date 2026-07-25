@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChartPoint, LineSeries } from '@/types/dashboard';
 
 const gridColor = '#E2E8F0';
+const navyBarColor = '#00195A';
 
 function isFiniteNumber(value: number | null | undefined): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -129,7 +130,7 @@ export function SimpleBarChart({ points, color = '#594DA3', danger = false }: { 
             <div className="h-3 overflow-hidden rounded-full bg-slate-100">
               <div
                 className="h-full rounded-full"
-                style={{ width: hasValue ? `${Math.max(4, (numericValue / max) * 100)}%` : '0%', background: danger ? '#F87171' : color }}
+                style={{ width: hasValue ? `${Math.max(4, (numericValue / max) * 100)}%` : '0%', background: danger ? navyBarColor : color }}
               />
             </div>
             <span className="text-right text-xs font-bold text-[#64748B]">{formatValue(point.value)}</span>
