@@ -59,7 +59,7 @@ File này đã được commit vào repository để dashboard có thể chạy 
 
 2. Dữ liệu raw:
 
-Dữ liệu raw không được commit trực tiếp vào repository vì dung lượng lớn. Nhóm sẽ để dữ liệu raw trên Google Drive và bổ sung link Drive khi nộp bài.
+Dữ liệu raw không được commit trực tiếp vào repository vì dung lượng lớn. Nhóm lưu dữ liệu raw trên Google Drive: [https://drive.google.com/drive/folders/1oRTlyhKMrlNMhVNN71iRTG-mv1Grr2Bi?usp=sharing](https://drive.google.com/drive/folders/1oRTlyhKMrlNMhVNN71iRTG-mv1Grr2Bi?usp=sharing).
 
 Sau khi tải, đặt dữ liệu raw vào thư mục:
 
@@ -85,7 +85,7 @@ data/processed/final_data.csv
 
 Nếu cần tạo lại dữ liệu processed và dữ liệu dashboard từ dữ liệu raw trên Google Drive:
 
-1. Tải dữ liệu raw từ link Google Drive do nhóm cung cấp sau.
+1. Tải dữ liệu raw từ Google Drive của nhóm: [https://drive.google.com/drive/folders/1oRTlyhKMrlNMhVNN71iRTG-mv1Grr2Bi?usp=sharing](https://drive.google.com/drive/folders/1oRTlyhKMrlNMhVNN71iRTG-mv1Grr2Bi?usp=sharing).
 2. Đặt các file raw vào `data/raw/`.
 3. Chạy pipeline:
 
