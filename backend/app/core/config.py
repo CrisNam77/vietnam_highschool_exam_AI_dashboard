@@ -10,7 +10,6 @@ class Settings(BaseSettings):
     app_env: str = "local"
     data_path: str = "data/processed/final_data.csv"
     log_path: str = "data/logs/interaction_history.json"
-    sqlite_db_path: str = "database/app.db"
     ai_provider: str = ""
     openai_api_key: str = ""
     gemini_api_key: str = ""

@@ -42,6 +42,6 @@ def validate_generated_code(code: str) -> tuple[bool, list[str]]:
         elif isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name):
                 if node.func.id in BLOCKED_FUNCTIONS:
-                    warnings.append(f"Blocked keyword/import detected: {node.func.id}")
+                    warnings.append(f"Blocked keyword/function detected: {node.func.id}(")
 
     return len(warnings) == 0, warnings

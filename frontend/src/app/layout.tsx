@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ExamData AI Dashboard",
-  description: "Hệ thống phân tích điểm thi THPT Quốc gia bằng AI",
+  title: "Dashboard điểm thi THPT 2022-2026",
+  description: "Dashboard phân tích điểm thi tốt nghiệp THPT Việt Nam giai đoạn 2022-2026 với trợ lý AI.",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
