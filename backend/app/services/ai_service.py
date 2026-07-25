@@ -11,7 +11,7 @@ MAX_HISTORY_MESSAGES = 10
 MAX_HISTORY_CONTENT_CHARS = 1200
 GENERATE_MAX_TOKENS = 2048
 ANALYSIS_MAX_TOKENS = 2048
-CHART_INSIGHT_MAX_TOKENS = 1200
+CHART_INSIGHT_MAX_TOKENS = 700
 CODE_BLOCK_PATTERN = re.compile(r"```python(.*?)```", re.DOTALL)
 PLACEHOLDER_PATTERN = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*(?:\[[^\]]+\])?(?::[^}]*)?\}")
 EXPECTED_OUTPUT_VALUES = {"text", "table", "chart", "chart_table"}
@@ -19,9 +19,9 @@ ANSWER_TYPE_VALUES = {"text", "code"}
 
 CHART_INSIGHT_SYSTEM_INSTRUCTION = """
 Bạn là trợ lý phân tích biểu đồ cho dashboard điểm thi THPT Việt Nam.
-Nhiệm vụ của bạn là đọc đúng phần số liệu biểu đồ đã được người dùng cung cấp và viết nhận xét trực tiếp bằng tiếng Việt.
+Bắt buộc trả lời trực tiếp bằng tiếng Việt. Không dùng tiếng Anh, không viết song ngữ, không viết phần suy nghĩ nội bộ như "The user wants", "I need", "First, I need".
 Không sinh code, không yêu cầu chạy thêm, không tự thêm số liệu, không suy đoán dữ liệu ngoài prompt.
-Câu trả lời phải có cấu trúc Markdown ngắn nhưng đủ sâu:
+Chỉ trả Markdown ngắn theo đúng 4 dòng/bullet chính sau, không thêm đoạn mở đầu:
 1. **Nhận xét chính**: nêu xu hướng hoặc bức tranh tổng quát.
 2. **Con số nổi bật**: trích các mốc lớn nhất, nhỏ nhất, chênh lệch hoặc thay đổi đáng chú ý từ số liệu đã cho.
 3. **Điểm cần chú ý**: nêu điểm bất thường, giai đoạn biến động, hoặc giới hạn khi đọc chart nếu có.
@@ -334,7 +334,7 @@ def generate_chart_insight(prompt: str) -> str:
             temperature=0.25,
             max_tokens=CHART_INSIGHT_MAX_TOKENS,
         )
-        cleaned_answer = _sanitize_chart_insight(_sanitize_placeholder_text(answer, cleaned_prompt))
+        cleaned_answer = _sanitize_chart_insight(_sanitize_placeholder_text(answer, cleaned_prompt), cleaned_prompt)
         if cleaned_answer and cleaned_answer != cleaned_prompt:
             return cleaned_answer
     except Exception:
@@ -343,31 +343,70 @@ def generate_chart_insight(prompt: str) -> str:
     return _fallback_chart_insight(cleaned_prompt)
 
 
-def _sanitize_chart_insight(answer: str) -> str:
+def _sanitize_chart_insight(answer: str, prompt: str) -> str:
+    if _looks_like_internal_reasoning(answer):
+        return _fallback_chart_insight(prompt)
+
     speculative_terms = [
-        "c\u00f3 th\u1ec3",
-        "c\u00f3 th\u1ec3 do",
-        "c\u00f3 th\u1ec3 ph\u1ea3n \u00e1nh",
-        "nguy\u00ean nh\u00e2n",
-        "\u0111\u1ec1 thi",
-        "b\u00e0i thi",
-        "m\u1ee9c \u0111\u1ed9 kh\u00f3",
-        "ch\u1ea5t l\u01b0\u1ee3ng th\u00ed sinh",
-        "ch\u1ea5t l\u01b0\u1ee3ng",
-        "y\u1ebfu t\u1ed1 kh\u00e1c",
-        "y\u1ebfu t\u1ed1 \u1ea3nh h\u01b0\u1edfng",
-        "xem x\u00e9t k\u1ef9 h\u01a1n",
-        "ch\u01b0a \u0111\u01b0\u1ee3c l\u00e0m r\u00f5",
+        "có thể do",
+        "có thể phản ánh",
+        "nguyên nhân",
+        "đề thi",
+        "bài thi",
+        "mức độ khó",
+        "chất lượng thí sinh",
+        "chất lượng",
+        "yếu tố khác",
+        "yếu tố ảnh hưởng",
+        "xem xét kỹ hơn",
+        "chưa được làm rõ",
     ]
     kept_lines = []
     for line in answer.splitlines():
-        lowered = line.lower()
+        lowered = line.lower().strip()
+        if not lowered:
+            kept_lines.append(line)
+            continue
         if any(term in lowered for term in speculative_terms):
             continue
-        kept_lines.append(line)
-    cleaned = "\n".join(kept_lines).strip()
-    return _ensure_chart_conclusion(cleaned or answer.strip())
+        if _looks_like_english_line(lowered):
+            continue
+        cleaned_line = re.sub(
+            r"\s*\((?:main observation|key figures|anomalies(?:/points to note)?|points to note|conclusion)\)",
+            "",
+            line,
+            flags=re.IGNORECASE,
+        )
+        kept_lines.append(cleaned_line)
 
+    cleaned = "\n".join(kept_lines).strip()
+    if not cleaned or _looks_like_internal_reasoning(cleaned):
+        return _fallback_chart_insight(prompt)
+    return _ensure_chart_conclusion(cleaned)
+
+
+def _looks_like_internal_reasoning(text: str) -> bool:
+    lowered = text.lower()
+    reasoning_markers = [
+        "the user wants",
+        "i need to",
+        "first, i need",
+        "i will",
+        "let me",
+        "provided histogram data",
+        "structure the response",
+    ]
+    return any(marker in lowered for marker in reasoning_markers)
+
+
+def _looks_like_english_line(line: str) -> bool:
+    english_words = re.findall(
+        r"\b(?:the|user|wants|comparison|analysis|score|distribution|between|whole|country|provided|histogram|data|structure|response|first|need|understand|main|observation|key|figures|conclusion)\b",
+        line,
+        flags=re.IGNORECASE,
+    )
+    vietnamese_chars = re.findall(r"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]", line, flags=re.IGNORECASE)
+    return len(english_words) >= 3 and len(vietnamese_chars) < 3
 
 def _ensure_chart_conclusion(answer: str) -> str:
     conclusion_with_text = re.search(r"(?im)^\s*(?:\d+\.\s*)?\*\*K\u1ebft lu\u1eadn\*\*\s*:\s*\S", answer)
@@ -462,8 +501,8 @@ def _parse_chart_number(raw: str, use_dot_thousands: bool = False) -> float | No
 
 def _format_chart_number(value: float) -> str:
     if abs(value) >= 1000 or float(value).is_integer():
-        return f"{value:,.0f}"
-    return f"{value:.2f}"
+        return f"{value:,.0f}".replace(",", ".")
+    return f"{value:.2f}".replace(".", ",")
 
 
 def _build_analysis_messages(prompt: str, stdout: str) -> list[dict[str, str]]:
