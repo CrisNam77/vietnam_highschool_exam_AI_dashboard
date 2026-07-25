@@ -505,8 +505,7 @@ def main():
                     combinationProvinceDistributionCounts.append(compact_distribution_record(province_record))
                     provinceDistributionStats.append(province_stats)
 
-                    scores = province_series.dropna().to_numpy(dtype=float)
-                    scores.sort()
+                    scores = np.sort(province_series.dropna().to_numpy(dtype=float))
                     counts = len(scores) - np.searchsorted(scores, thresholds, side="left")
                     combinationProvinceThresholds.append({
                         "year": y,

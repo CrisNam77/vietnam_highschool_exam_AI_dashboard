@@ -22869,7 +22869,7 @@ const data = {
       "track": "KHTN",
       "candidateCount": 309162,
       "rawMean": 6.438,
-      "relativeMean": 0.197
+      "relativeMean": NaN
     },
     {
       "year": 2022,
@@ -22877,7 +22877,7 @@ const data = {
       "track": "KHXH",
       "candidateCount": 549574,
       "rawMean": 6.444,
-      "relativeMean": -0.039
+      "relativeMean": 0.0
     },
     {
       "year": 2023,
