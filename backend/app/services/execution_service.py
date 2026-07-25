@@ -1,4 +1,5 @@
 import base64
+import builtins
 from contextlib import contextmanager
 import io
 import re
@@ -286,7 +287,19 @@ def _markdown_table(table: pd.DataFrame) -> str:
 def print_table(data, max_rows: int = 20) -> None:
     table = data.copy() if isinstance(data, pd.DataFrame) else pd.DataFrame(data)
     table = table.head(max_rows).round(2).astype("object").where(pd.notna(table), "-")
-    print(f"\n{_markdown_table(table)}\n")
+    builtins.print(f"\n{_markdown_table(table)}\n")
+
+
+def safe_print(*args, **kwargs) -> None:
+    if len(args) == 1 and isinstance(args[0], pd.DataFrame):
+        print_table(args[0])
+        return
+    if len(args) == 1 and isinstance(args[0], pd.Series):
+        series = args[0]
+        name = str(series.name) if series.name is not None else "value"
+        print_table(series.rename(name).reset_index())
+        return
+    builtins.print(*args, **kwargs)
 
 
 def top_province_average(df: pd.DataFrame, n: int = 10, subject_cols: list[str] | None = None) -> pd.DataFrame:
@@ -430,6 +443,7 @@ def _build_exec_globals(df: pd.DataFrame) -> dict:
         "plt": plt,
         "sns": sns,
         "viz": viz,
+        "print": safe_print,
         "print_table": print_table,
         "top_province_average": top_province_average,
         "LinearRegression": LinearRegression,
