@@ -6,13 +6,11 @@ Base URL local chuẩn:
 http://localhost:8001
 ```
 
-Next.js AI Assistant gọi backend thông qua proxy nội bộ `/api/backend/...`, nhưng contract bên dưới mô tả endpoint FastAPI thật.
+Next.js gọi backend thông qua proxy nội bộ `/api/backend/...`; contract dưới đây mô tả endpoint FastAPI thật.
 
 ## GET /
 
 Trả thông tin service cơ bản.
-
-Response:
 
 ```json
 {
@@ -26,8 +24,6 @@ Response:
 
 Kiểm tra trạng thái backend.
 
-Response:
-
 ```json
 {
   "status": "ok",
@@ -37,14 +33,14 @@ Response:
 
 ## POST /api/ai/generate
 
-Sinh code Python và phần giải thích từ câu hỏi tự nhiên. Code sinh ra được đưa về trạng thái chờ người dùng duyệt ở frontend, chưa tự động thực thi.
+Sinh code Python và explanation từ câu hỏi tự nhiên. Code được trả về ở trạng thái chờ người dùng duyệt, chưa tự động thực thi.
 
 Request:
 
 ```json
 {
   "prompt": "Vẽ biểu đồ phổ điểm môn Toán năm 2024",
-  "context": {}
+  "history": []
 }
 ```
 
@@ -72,15 +68,13 @@ Response:
 Ghi chú:
 
 - Backend dùng OpenRouter khi có `OPENROUTER_API_KEY`.
-- Nếu thiếu API key hoặc provider lỗi, `explanation` sẽ mô tả lỗi cấu hình/kết nối và `code` có thể rỗng.
-- `answer_type` là `code` hoặc `text`; nếu là `text` thì frontend không cần hiển thị bước chạy code.
+- Nếu thiếu API key hoặc provider lỗi, backend trả explanation mô tả vấn đề và code có thể rỗng.
+- `answer_type` là `code` hoặc `text`.
 - `expected_output` có thể là `text`, `table`, `chart`, hoặc `chart_table`.
-- `warnings` gồm cảnh báo từ AI và cảnh báo validator backend nếu code chứa keyword không được phép.
-- Generate event được ghi vào JSON log local.
 
 ## POST /api/execute
 
-Endpoint chính dùng trong Next.js frontend và demo để thực thi code đã được người dùng duyệt/chỉnh sửa.
+Endpoint chính để thực thi code đã được người dùng duyệt/chỉnh sửa.
 
 Request:
 
@@ -136,17 +130,19 @@ Response khi bị từ chối:
 
 Ghi chú:
 
-- Code chạy trên local DataFrame đọc từ `DATA_PATH`, mặc định `data/processed/final_data.csv`.
-- `approved: true` là bắt buộc. Backend sẽ từ chối mọi request chưa được duyệt, kể cả khi có `prompt`.
-- Backend chạy validator trước khi execute và từ chối code có thao tác không được phép như đọc file, gọi network hoặc subprocess.
-- Nếu code tạo Matplotlib figure, backend có thể trả ảnh base64 qua `plot_b64`.
+- Code chạy trên DataFrame đọc từ `DATA_PATH`, mặc định `data/processed/final_data.csv`.
+- `approved: true` là bắt buộc.
+- Validator từ chối code có thao tác không phù hợp như đọc file, gọi network hoặc subprocess.
+- Nếu code tạo Matplotlib figure, backend trả ảnh base64 qua `plot_b64`.
 - Execution event được ghi vào JSON log local.
+
+## POST /api/attachments
+
+Nhận file CSV/XLSX hoặc ảnh nhỏ để tạo summary phục vụ câu hỏi AI.
 
 ## GET /api/logs
 
-Trả toàn bộ lịch sử tương tác hiện có.
-
-Response:
+Trả toàn bộ lịch sử tương tác hiện có từ JSON log local.
 
 ```json
 [
@@ -165,19 +161,15 @@ Response:
 ]
 ```
 
-Logs hiện tại lưu bằng JSON local tại:
+Log hiện lưu tại:
 
 ```text
 data/logs/interaction_history.json
 ```
 
-SQLite hiện là hướng mở rộng/placeholder, không phải logging chính hiện tại.
-
 ## POST /api/logs/event
 
-Ghi một sự kiện log thủ công, ví dụ người dùng hủy code trước khi thực thi.
-
-Request:
+Ghi một event thủ công, ví dụ người dùng hủy code trước khi thực thi.
 
 ```json
 {
@@ -191,19 +183,9 @@ Request:
 }
 ```
 
-Response:
-
-```json
-{
-  "success": true
-}
-```
-
 ## GET /api/report/ai-usage
 
-Tổng hợp lịch sử sử dụng AI từ JSON logs.
-
-Response:
+Tổng hợp lịch sử sử dụng AI từ JSON log.
 
 ```json
 {
@@ -223,7 +205,7 @@ Response:
 
 ## Execution Endpoint Aliases
 
-Code backend hiện có các alias sau:
+Các alias còn tồn tại để tương thích nội bộ:
 
 ```text
 POST /api/run
@@ -231,7 +213,7 @@ POST /api/execution/execute
 POST /api/execution/run
 ```
 
-Các alias này tồn tại để tương thích nội bộ. Endpoint chính dùng trong Next.js frontend và demo là:
+Endpoint chính dùng trong frontend/demo là:
 
 ```text
 POST /api/execute

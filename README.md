@@ -8,230 +8,196 @@ app_port: 7860
 pinned: false
 ---
 
-# vietnam_highschool_exam_AI_dashboard
+# Vietnam High School Exam AI Dashboard
 
-Dashboard phân tích và trực quan hóa điểm thi tốt nghiệp THPT Việt Nam giai đoạn 2022-2026, dùng Next.js làm frontend duy nhất, FastAPI làm backend và Python cho data pipeline.
+Dashboard phân tích và trực quan hóa điểm thi tốt nghiệp THPT Việt Nam giai đoạn 2022-2026. Dự án dùng Next.js cho giao diện dashboard, FastAPI cho backend AI/execution, và Python cho pipeline xử lý dữ liệu.
 
-## Architecture
+## Kiến Trúc
 
 ```text
-User
-└── Next.js Frontend
-    ├── Tổng quan
-    ├── Xu hướng & Môn học
-    ├── Phổ điểm & Tổ hợp
-    ├── Địa phương & Vùng miền
-    ├── Trợ lý AI
-    └── gọi FastAPI backend qua proxy /api/backend/...
+Next.js Frontend
+├── Tổng quan
+├── Xu hướng & Môn học
+├── Phổ điểm & Tổ hợp
+├── Địa phương & Vùng miền
+├── Trợ lý AI
+└── Proxy /api/backend/... sang FastAPI
 
 FastAPI Backend
-├── AI API
+├── AI generate API
 ├── Execution API
+├── Attachment API
 ├── Logs API
-├── Report API
-└── đọc dữ liệu local khi cần
+└── Đọc DataFrame từ DATA_PATH khi chạy phân tích AI
 
-Python src/
-├── cleaning / preprocessing
-├── data loading
-├── metrics
-└── visualization/data helpers
+Python Pipeline
+├── src/load_data.py
+├── src/clean_data.py
+├── src/feature_engineering.py
+├── src/metrics.py
+└── scripts/generate_dashboard_json.py
 ```
 
-## Tech Stack
+## Công Nghệ
 
-Frontend:
+- Frontend: Next.js, TypeScript, React, Tailwind CSS.
+- Backend: FastAPI, Pandas, NumPy, Matplotlib, Seaborn.
+- AI: OpenRouter API, sinh code Python ở trạng thái chờ duyệt trước khi thực thi.
+- Lưu lịch sử: chat session ở `localStorage`; interaction log backend ở JSON local `data/logs/interaction_history.json`.
+- Dữ liệu dashboard: `frontend/src/data/data.ts` là TypeScript module được sinh tự động và được commit để dashboard chạy ngay sau khi clone.
 
-- Next.js
-- TypeScript
-- React
-- Tailwind CSS
-
-Backend:
-
-- FastAPI
-- Python
-- Pandas
-- Matplotlib / Seaborn / Plotly
-- JSON log local hiện tại; SQLite optional/future
-
-Data:
-
-- Python scripts
-- CSV processed data
-- EDA notebooks
-
-## Project Structure
+## Cấu Trúc Chính
 
 ```text
-frontend/               # Next.js frontend duy nhất: dashboard và Trợ lý AI
-backend/app/            # FastAPI backend
-src/                    # Data pipeline, metrics, visualization helpers
-notebook/               # EDA notebooks
-data/                   # raw/processed/mapping, chỉ track .gitkeep
-database/               # local database nếu dùng sau này
-outputs/                # local chart/table outputs
-reports/                # Data quality report, AI usage, storyboard
+backend/app/             # FastAPI backend
+frontend/                # Next.js frontend
+frontend/src/data/       # Schema, adapter và data.ts generated cho dashboard
+src/                     # Data pipeline, metrics, visualization helpers
+scripts/                 # Script build data, generate dashboard data, checks
+notebook/                # Notebook phân tích
+notebook/assets/         # SVG được notebook tham chiếu
+reports/                 # Báo cáo dữ liệu và AI/dashboard
 docs/                   # API contract, data schema, runbook
-tests/                  # Tests
-scripts/                # Utility scripts
-scripts/windows/start_dashboard.cmd
-scripts/windows/start_backend.cmd
-scripts/windows/start_frontend.cmd
-requirements.txt
-.env.example
-.gitignore
-README.md
+tests/                  # Unit tests backend/pipeline
 ```
 
-## Requirements
+## Cài Đặt
 
-- Python 3.10+
-- Node.js
-- npm
-- OpenRouter API key nếu muốn dùng AI generate thật
-
-## Install Python Dependencies
+Python:
 
 ```bash
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Quick Start On Windows
-
-Chạy backend và frontend:
-
-```cmd
-scripts\windows\start_dashboard.cmd
-```
-
-Local URLs:
-
-- Next.js Frontend: http://localhost:3000
-- FastAPI Backend: http://localhost:8001
-- FastAPI Docs: http://localhost:8001/docs
-
-## Run Each Service
-
-FastAPI backend:
-
-```cmd
-scripts\windows\start_backend.cmd
-```
-
-Next.js frontend:
-
-```cmd
-scripts\windows\start_frontend.cmd
-```
-
-Manual backend:
-
-```bash
-uvicorn backend.app.main:app --reload --port 8001
-```
-
-Manual frontend:
+Frontend:
 
 ```bash
 cd frontend
 npm install
-npm run dev
 ```
 
-## Environment Configuration
-
-Tạo file `.env` local từ `.env.example` khi cần:
-
-```bash
-cp .env.example .env
-```
-
-Trên Windows:
+Tạo file môi trường local khi cần:
 
 ```cmd
 copy .env.example .env
 ```
 
-Điền OpenRouter nếu dùng AI Assistant thật:
+Nếu dùng AI thật, điền:
 
 ```env
 OPENROUTER_API_KEY=your_key_here
 OPENROUTER_MODEL=openai/gpt-4.1-mini
 ```
 
-Không commit `.env`, API key, database local, data raw/processed lớn, outputs hoặc logs local.
+Không commit `.env`, API key, dữ liệu raw/processed lớn, logs local hoặc output sinh tự động.
 
-## Data
+## Chạy Nhanh Trên Windows
 
-Dữ liệu sau xử lý được đọc từ:
+Chạy cả backend và frontend:
+
+```cmd
+scripts\windows\start_dashboard.cmd
+```
+
+Hoặc chạy riêng:
+
+```cmd
+scripts\windows\start_backend.cmd
+scripts\windows\start_frontend.cmd
+```
+
+URL local:
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8001
+- FastAPI Docs: http://localhost:8001/docs
+
+## Dữ Liệu
+
+Dashboard dùng module:
+
+```text
+frontend/src/data/data.ts
+```
+
+File này:
+
+- Là TypeScript data module được sinh tự động bởi `scripts/generate_dashboard_json.py`.
+- Được commit có chủ đích để người khác clone repo và chạy dashboard ngay.
+- Không chỉnh sửa thủ công; khi dữ liệu nguồn thay đổi, chạy lại pipeline để cập nhật.
+
+Nguồn processed đầy đủ cho AI execution mặc định là:
 
 ```text
 data/processed/final_data.csv
 ```
 
-File dữ liệu thật không được commit. Dữ liệu từ `final_data.csv` sẽ được ETL script (`scripts/generate_dashboard_json.py`) xử lý và xuất ra thành module TypeScript tĩnh tại `frontend/src/data/data.ts` (không commit) để tối ưu hóa hiệu suất build của Next.js (Turbopack).
+File CSV processed rất lớn nên không commit. Nếu cần tái tạo:
 
-Schema chính thức được mô tả trong `docs/data_schema.md` và dựa trên `src/clean_data.py` cùng `reports/data_quality_report.md`.
-
-## Trợ lý AI Flow
-
-```text
-Người dùng nhập câu hỏi
-→ AI sinh code và giải thích
-→ Hiển thị code ở trạng thái chờ duyệt
-→ Người dùng chỉnh sửa hoặc hủy
-→ Người dùng phê duyệt
-→ FastAPI thực thi code trên local DataFrame
-→ Trả kết quả/logs
+```bash
+python scripts/build_final_data.py
+python scripts/generate_dashboard_json.py
 ```
 
-Logs hiện tại được lưu dạng JSON local tại:
+## Notebook
+
+Thứ tự notebook hiện tại:
+
+1. `notebook/01_data_overview.ipynb`
+2. `notebook/02_eda.ipynb`
+3. `notebook/03_analytical_questions.ipynb`
+
+## Trợ Lý AI
+
+Luồng chính:
 
 ```text
-data/logs/interaction_history.json
+User nhập câu hỏi
+→ Backend sinh explanation + code Python
+→ Frontend hiển thị code để user duyệt/chỉnh sửa
+→ User bấm chấp nhận
+→ Backend chạy code trên DataFrame df
+→ Trả stdout, bảng Markdown, biểu đồ base64 và insight
+→ Lưu interaction log JSON local
 ```
 
-## Frontend Sections
+Endpoint chính:
 
-Next.js frontend gồm 5 khu vực chính:
+- `GET /api/health`
+- `POST /api/ai/generate`
+- `POST /api/execute`
+- `POST /api/attachments`
+- `GET /api/logs`
+- `POST /api/logs/event`
+- `GET /api/report/ai-usage`
 
-1. Tổng quan
-2. Xu hướng & Môn học
-3. Phổ điểm & Tổ hợp
-4. Địa phương & Vùng miền
-5. Trợ lý AI
+## Kiểm Tra
 
-History/logs được hiển thị trong khu vực Trợ lý AI. Tài liệu API backend xem tại:
+Backend/pipeline:
 
-```text
-http://localhost:8001/docs
+```bash
+python -m compileall backend src scripts tests
+pytest -q
+python scripts/run_checks.py
 ```
 
-## Main API Endpoints
+Frontend:
 
-- `GET /api/health`: kiểm tra trạng thái backend.
-- `POST /api/ai/generate`: sinh mã Python và giải thích.
-- `POST /api/execute`: endpoint chính để thực thi code đã được duyệt từ Next.js frontend.
-- `GET /api/logs`: xem lịch sử tương tác.
-- `POST /api/logs/event`: ghi sự kiện như hủy/chưa thực thi.
-- `GET /api/report/ai-usage`: tóm tắt sử dụng AI.
+```bash
+cd frontend
+npm run lint
+npm run typecheck
+npm run build
+npm run test:e2e
+```
 
-Backend hiện có một số alias execution để tương thích nội bộ, nhưng endpoint chính dùng cho demo/frontend là `POST /api/execute`.
+E2E cần môi trường Playwright/browser và backend phù hợp.
 
-## Current Status
+## Không Commit
 
-- Next.js là frontend duy nhất.
-- Trợ lý AI đã có flow Next.js + FastAPI.
-- Frontend Next.js có 4 khu vực chính **đã được tích hợp dữ liệu thi thật (2022-2026)** thông qua pipeline xuất sang `data.ts`.
-- Các filter (Chương trình, Năm, Vùng miền, Môn học) được liên kết động và tối ưu UX (slider, dropdown SVG).
-- Data pipeline đã có logic xử lý chính.
-
-## Do Not Commit
-
-- `.env`
-- API keys
-- dữ liệu raw/processed lớn
-- database local
-- outputs local
-- logs local
+- `.env` và API keys.
+- `data/*.csv`, `data/*.xlsx`, `data/raw/*`, `data/processed/*`.
+- `data/logs/*`, `logs/`, `.tmp/`, `.pytest_run/`, `pytest_tmp/`.
+- Virtual environment, `node_modules`, build outputs.
