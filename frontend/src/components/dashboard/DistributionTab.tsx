@@ -3,10 +3,13 @@
 import { useState, type ReactNode } from 'react';
 import {
   combinationDistributions,
+  combinationProvinceDistributionCounts,
   combinationProvinceThresholds,
   COMBINATIONS,
   distributionStats,
+  provinceDistributionStats,
   subjectDistributions,
+  subjectProvinceDistributionCounts,
   SUBJECTS,
   YEARS,
 } from '@/data/dashboardData';
@@ -15,6 +18,7 @@ import type {
   DistributionKind,
   DistributionRecord,
   DistributionStats,
+  ProvinceDistributionCounts,
   Subject,
 } from '@/types/dashboard';
 import { ChartAIInsight } from './ChartAIInsight';
@@ -45,6 +49,10 @@ function recordsFor(type: DistributionKind) {
   return type === 'subject' ? subjectDistributions : combinationDistributions;
 }
 
+function provinceCountsFor(type: DistributionKind) {
+  return type === 'subject' ? subjectProvinceDistributionCounts : combinationProvinceDistributionCounts;
+}
+
 function subjectOptions(subjects: Subject[]) {
   return subjects.map(subject => ({ label: subject.name, value: subject.id }));
 }
@@ -63,12 +71,31 @@ function firstValidSubject(subjects: Subject[], currentKey: string) {
   return subjects.some(subject => subject.id === currentKey) ? currentKey : subjects[0]?.id ?? 'toan';
 }
 
-function findRecord(type: DistributionKind, year: number, key: string) {
+function findRecord(type: DistributionKind, year: number, key: string, province = ALL_PROVINCES) {
+  if (province !== ALL_PROVINCES) {
+    const compactRecord = provinceCountsFor(type).find(record => (
+      record.year === year
+      && record.key === key
+      && record.province === province
+    ));
+    return compactRecord ? expandProvinceRecord(compactRecord) : undefined;
+  }
+
   return recordsFor(type).find(record => record.year === year && record.key === key);
 }
 
-function findStats(type: DistributionKind, year: number, key: string) {
-  return distributionStats.find(stat => stat.type === type && stat.year === year && stat.key === key);
+function findStats(type: DistributionKind, year: number, key: string, province = ALL_PROVINCES) {
+  const source = province === ALL_PROVINCES ? distributionStats : provinceDistributionStats;
+  return source.find(stat => (
+    stat.type === type
+    && stat.year === year
+    && stat.key === key
+    && (province === ALL_PROVINCES || stat.province === province)
+  ));
+}
+
+function provinceLabel(province: string) {
+  return province === ALL_PROVINCES ? 'C\u1ea3 n\u01b0\u1edbc' : province;
 }
 
 function formatNumber(value: number) {
@@ -96,6 +123,35 @@ function formatScore(value: number) {
 
 function formatBinLabel(start: number, end: number, isLast = false) {
   return `[${formatScore(start)}, ${formatScore(end)}${isLast ? ']' : ')'}`;
+}
+
+function expandProvinceRecord(record: ProvinceDistributionCounts): DistributionRecord {
+  const scoreMin = 0;
+  const scoreMax = record.type === 'subject' ? 10 : 30;
+  const binSize = SCORE_STEP;
+  const total = record.candidateCount;
+
+  return {
+    year: record.year,
+    type: record.type,
+    key: record.key,
+    name: record.name,
+    province: record.province,
+    scoreMin,
+    scoreMax,
+    binSize,
+    bins: record.counts.map((count, index) => {
+      const start = scoreMin + index * binSize;
+      const end = start + binSize;
+      return {
+        start: Number(start.toFixed(2)),
+        end: Number(end.toFixed(2)),
+        label: `${start.toFixed(2)}-${end.toFixed(2)}`,
+        count,
+        percentage: total > 0 ? Number(((count / total) * 100).toFixed(2)) : 0,
+      };
+    }),
+  };
 }
 
 function DistributionHistogram({
@@ -506,7 +562,7 @@ function combinationDescription(key: string) {
 
 function formatHistogramData(record: DistributionRecord, compareRecord?: DistributionRecord) {
   const formatRecord = (item: DistributionRecord) => [
-    `${item.name} - ${item.year}`,
+    `${item.name} - ${item.year}${item.province ? ` - ${item.province}` : ''}`,
     ...item.bins.map(bin => `- ${bin.label}: ${formatNumber(bin.count)} thí sinh (${bin.percentage.toFixed(2)}%)`),
   ].join('\\n');
 
@@ -517,29 +573,33 @@ export function DistributionTab() {
   const [detailYear, setDetailYear] = useState(2026);
   const [detailType, setDetailType] = useState<DistributionKind>('subject');
   const [detailKey, setDetailKey] = useState('toan');
+  const [detailProvince, setDetailProvince] = useState(ALL_PROVINCES);
   const [compareType, setCompareType] = useState<DistributionKind>('subject');
   const [compareKey, setCompareKey] = useState('toan');
+  const [compareProvince, setCompareProvince] = useState(ALL_PROVINCES);
   const [primaryYear, setPrimaryYear] = useState(2026);
   const [secondaryYear, setSecondaryYear] = useState(2025);
 
-  const detailRecord = findRecord(detailType, detailYear, detailKey);
-  const detailStats = findStats(detailType, detailYear, detailKey);
+  const detailRecord = findRecord(detailType, detailYear, detailKey, detailProvince);
+  const detailStats = findStats(detailType, detailYear, detailKey, detailProvince);
   const detailSubjects = subjectsForYear(detailYear);
   const compareSubjects = subjectsForYearComparison(primaryYear, secondaryYear);
-  const primaryRecord = findRecord(compareType, primaryYear, compareKey);
-  const secondaryRecord = findRecord(compareType, secondaryYear, compareKey);
-  const primaryStats = findStats(compareType, primaryYear, compareKey);
-  const secondaryStats = findStats(compareType, secondaryYear, compareKey);
+  const primaryRecord = findRecord(compareType, primaryYear, compareKey, compareProvince);
+  const secondaryRecord = findRecord(compareType, secondaryYear, compareKey, compareProvince);
+  const primaryStats = findStats(compareType, primaryYear, compareKey, compareProvince);
+  const secondaryStats = findStats(compareType, secondaryYear, compareKey, compareProvince);
   const detailFilterContext = [
     `N\u0103m: ${detailYear}`,
     `Lo\u1ea1i: ${detailType === 'subject' ? 'M\u00f4n h\u1ecdc' : 'T\u1ed5 h\u1ee3p'}`,
     `\u0110\u1ed1i t\u01b0\u1ee3ng: ${detailRecord?.name ?? detailKey}`,
+    `T\u1ec9nh/th\u00e0nh: ${provinceLabel(detailProvince)}`,
   ];
   const compareFilterContext = [
     `Lo\u1ea1i: ${compareType === 'subject' ? 'M\u00f4n h\u1ecdc' : 'T\u1ed5 h\u1ee3p'}`,
     `\u0110\u1ed1i t\u01b0\u1ee3ng: ${primaryRecord?.name ?? compareKey}`,
     `N\u0103m ch\u00ednh: ${primaryYear}`,
     `So v\u1edbi n\u0103m: ${secondaryYear}`,
+    `T\u1ec9nh/th\u00e0nh: ${provinceLabel(compareProvince)}`,
   ];
 
   return (
@@ -577,11 +637,21 @@ export function DistributionTab() {
               options: optionsFor(detailType, detailSubjects),
               onChange: setDetailKey,
             },
+            {
+              label: 'T\u1ec9nh/th\u00e0nh',
+              value: detailProvince,
+              options: [
+                { label: 'C\u1ea3 n\u01b0\u1edbc', value: ALL_PROVINCES },
+                ...PROVINCE_OPTIONS.map(item => ({ label: item, value: item })),
+              ],
+              onChange: setDetailProvince,
+            },
           ]}
           onReset={() => {
             setDetailYear(2026);
             setDetailType('subject');
             setDetailKey('toan');
+            setDetailProvince(ALL_PROVINCES);
           }}
         />
         {detailType === 'combination' && detailKey && (
@@ -590,11 +660,11 @@ export function DistributionTab() {
         {detailRecord && detailStats && (
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_360px]">
             <DistributionHistogram
-              title={`${detailType === 'subject' ? 'Phổ điểm môn' : 'Phổ điểm tổ hợp'} ${detailRecord.name} năm ${detailYear}`}
+              title={`${detailType === 'subject' ? 'Phổ điểm môn' : 'Phổ điểm tổ hợp'} ${detailRecord.name} năm ${detailYear} - ${provinceLabel(detailProvince)}`}
               record={detailRecord}
               action={(
                 <ChartAIInsight
-                  title={`${detailType === 'subject' ? 'Phổ điểm môn' : 'Phổ điểm tổ hợp'} ${detailRecord.name} năm ${detailYear}`}
+                  title={`${detailType === 'subject' ? 'Phổ điểm môn' : 'Phổ điểm tổ hợp'} ${detailRecord.name} năm ${detailYear} - ${provinceLabel(detailProvince)}`}
                   filters={detailFilterContext}
                   data={formatHistogramData(detailRecord)}
                   task="Hãy phân tích hình dạng phổ điểm, khoảng điểm tập trung nhiều thí sinh nhất, nhóm điểm cao/thấp và điểm bất thường nếu có."
@@ -632,6 +702,15 @@ export function DistributionTab() {
               onChange: setCompareKey,
             },
             {
+              label: 'T\u1ec9nh/th\u00e0nh',
+              value: compareProvince,
+              options: [
+                { label: 'C\u1ea3 n\u01b0\u1edbc', value: ALL_PROVINCES },
+                ...PROVINCE_OPTIONS.map(item => ({ label: item, value: item })),
+              ],
+              onChange: setCompareProvince,
+            },
+            {
               label: 'Năm chính',
               value: String(primaryYear),
               options: YEARS.map(year => ({ label: String(year), value: String(year) })),
@@ -659,6 +738,7 @@ export function DistributionTab() {
           onReset={() => {
             setCompareType('subject');
             setCompareKey('toan');
+            setCompareProvince(ALL_PROVINCES);
             setPrimaryYear(2026);
             setSecondaryYear(2025);
           }}
@@ -669,12 +749,12 @@ export function DistributionTab() {
         {primaryRecord && secondaryRecord && primaryStats && secondaryStats && (
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_0.85fr]">
             <DistributionHistogram
-              title={`${primaryRecord.name}: ${primaryYear} so v\u1edbi ${secondaryYear}`}
+              title={`${primaryRecord.name}: ${primaryYear} so v\u1edbi ${secondaryYear} - ${provinceLabel(compareProvince)}`}
               record={primaryRecord}
               compareRecord={secondaryRecord}
               action={(
                 <ChartAIInsight
-                  title={`${primaryRecord.name}: ${primaryYear} so v\u1edbi ${secondaryYear}`}
+                  title={`${primaryRecord.name}: ${primaryYear} so v\u1edbi ${secondaryYear} - ${provinceLabel(compareProvince)}`}
                   filters={compareFilterContext}
                   data={formatHistogramData(primaryRecord, secondaryRecord)}
                   task="Hãy so sánh hai phổ điểm, nêu khoảng điểm thay đổi rõ nhất, năm nào có phân phối tốt hơn và điểm cần chú ý khi đọc biểu đồ."
