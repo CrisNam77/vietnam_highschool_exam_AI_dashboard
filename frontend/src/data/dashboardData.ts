@@ -6,6 +6,7 @@ import type {
   CombinationProvinceThresholds,
   DistributionRecord,
   DistributionStats,
+  ProvinceDistributionCounts,
   ProvinceRanking,
   Region,
   RegionMetric,
@@ -38,6 +39,9 @@ export const trackRegionAnalysis = data.trackRegionAnalysis as TrackRegionMetric
 export const trackNationalComparison = data.trackNationalComparison as TrackNationalComparison[];
 
 export const subjectDistributions = data.subjectDistributions as DistributionRecord[];
+export const subjectProvinceDistributionCounts = data.subjectProvinceDistributionCounts as ProvinceDistributionCounts[];
 export const combinationDistributions = data.combinationDistributions as DistributionRecord[];
+export const combinationProvinceDistributionCounts = data.combinationProvinceDistributionCounts as ProvinceDistributionCounts[];
 export const combinationProvinceThresholds = data.combinationProvinceThresholds as CombinationProvinceThresholds[];
 export const distributionStats = data.distributionStats as DistributionStats[];
+export const provinceDistributionStats = data.provinceDistributionStats as DistributionStats[];

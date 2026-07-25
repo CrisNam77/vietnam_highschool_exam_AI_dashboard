@@ -200,6 +200,96 @@ def mad(series):
     median = series.median()
     return (series - median).abs().mean()
 
+def build_subject_distribution(year, subject, series, province=None):
+    clean_series = series.dropna()
+    if len(clean_series) == 0:
+        return None, None
+
+    record = {
+        "year": year,
+        "type": "subject",
+        "key": subject["id"],
+        "name": subject["name"],
+        "scoreMin": 0,
+        "scoreMax": 10,
+        "binSize": 0.25,
+        "bins": generate_bins(clean_series, 0, 10, 0.25)
+    }
+    stats = {
+        "year": year,
+        "type": "subject",
+        "key": subject["id"],
+        "name": subject["name"],
+        "candidateCount": int(len(clean_series)),
+        "mean": clean_float(clean_series.mean()) or 0,
+        "median": clean_float(clean_series.median()) or 0,
+        "std": clean_float(clean_series.std()) or 0,
+        "mad": clean_float(mad(clean_series)) or 0,
+        "mode": clean_float(clean_series.mode().iloc[0] if not clean_series.mode().empty else 0) or 0,
+        "underFiveCount": int((clean_series < 5).sum()),
+        "underFiveRate": round(float((clean_series < 5).mean() * 100), 1),
+        "eightPlusCount": int((clean_series >= 8).sum()),
+        "eightPlusRate": round(float((clean_series >= 8).mean() * 100), 1),
+        "perfectCount": int((clean_series == 10).sum()),
+        "zeroCount": int((clean_series == 0).sum()),
+        "belowOneCount": int((clean_series <= 1).sum()),
+        "belowOneRate": round(float((clean_series <= 1).mean() * 100), 2)
+    }
+    if province is not None:
+        record["province"] = province
+        stats["province"] = province
+    return record, stats
+
+def build_combination_distribution(year, combination, series, province=None):
+    clean_series = series.dropna()
+    if len(clean_series) == 0:
+        return None, None
+
+    record = {
+        "year": year,
+        "type": "combination",
+        "key": combination["id"],
+        "name": combination["name"],
+        "scoreMin": 0,
+        "scoreMax": 30,
+        "binSize": 0.25,
+        "bins": generate_bins(clean_series, 0, 30, 0.25)
+    }
+    stats = {
+        "year": year,
+        "type": "combination",
+        "key": combination["id"],
+        "name": combination["name"],
+        "candidateCount": int(len(clean_series)),
+        "mean": clean_float(clean_series.mean()) or 0,
+        "median": clean_float(clean_series.median()) or 0,
+        "std": clean_float(clean_series.std()) or 0,
+        "mad": clean_float(mad(clean_series)) or 0,
+        "mode": clean_float(clean_series.mode().iloc[0] if not clean_series.mode().empty else 0) or 0,
+        "underFifteenCount": int((clean_series < 15).sum()),
+        "underFifteenRate": round(float((clean_series < 15).mean() * 100), 1),
+        "aboveTwentyFourCount": int((clean_series >= 24).sum()),
+        "aboveTwentyFourRate": round(float((clean_series >= 24).mean() * 100), 1),
+        "aboveTwentySevenCount": int((clean_series >= 27).sum()),
+        "aboveTwentySevenRate": round(float((clean_series >= 27).mean() * 100), 1),
+        "maxScoreCount": int((clean_series == 30).sum()),
+    }
+    if province is not None:
+        record["province"] = province
+        stats["province"] = province
+    return record, stats
+
+def compact_distribution_record(record):
+    return {
+        "year": record["year"],
+        "type": record["type"],
+        "key": record["key"],
+        "name": record["name"],
+        "province": record["province"],
+        "candidateCount": int(sum(bin_item["count"] for bin_item in record["bins"])),
+        "counts": [int(bin_item["count"]) for bin_item in record["bins"]],
+    }
+
 def main():
     data_path = Path("data/processed/final_data.csv")
     if not data_path.exists():
@@ -367,8 +457,11 @@ def main():
 
     logging.info("Calculating distributions and detailed stats...")
     subjectDistributions = []
+    subjectProvinceDistributionCounts = []
     combinationDistributions = []
+    combinationProvinceDistributionCounts = []
     distributionStats = []
+    provinceDistributionStats = []
     combinationProvinceThresholds = []
 
     for y in YEARS:
@@ -379,92 +472,45 @@ def main():
             sid = s["id"]
             col = s["column"]
             if col in df_y.columns:
-                series = df_y[col].dropna()
-                if len(series) == 0:
+                record, stats = build_subject_distribution(y, s, df_y[col])
+                if record is None or stats is None:
                     continue
-                bins = generate_bins(series, 0, 10, 0.25)
-                subjectDistributions.append({
-                    "year": y,
-                    "type": "subject",
-                    "key": sid,
-                    "name": s["name"],
-                    "scoreMin": 0,
-                    "scoreMax": 10,
-                    "binSize": 0.25,
-                    "bins": bins
-                })
-                
-                distributionStats.append({
-                    "year": y,
-                    "type": "subject",
-                    "key": sid,
-                    "name": s["name"],
-                    "candidateCount": int(len(series)),
-                    "mean": clean_float(series.mean()) or 0,
-                    "median": clean_float(series.median()) or 0,
-                    "std": clean_float(series.std()) or 0,
-                    "mad": clean_float(mad(series)) or 0,
-                    "mode": clean_float(series.mode().iloc[0] if not series.mode().empty else 0) or 0,
-                    "underFiveCount": int((series < 5).sum()),
-                    "underFiveRate": round(float((series < 5).mean() * 100), 1),
-                    "eightPlusCount": int((series >= 8).sum()),
-                    "eightPlusRate": round(float((series >= 8).mean() * 100), 1),
-                    "perfectCount": int((series == 10).sum()),
-                    "zeroCount": int((series == 0).sum()),
-                    "belowOneCount": int((series <= 1).sum()),
-                    "belowOneRate": round(float((series <= 1).mean() * 100), 2)
-                })
+                subjectDistributions.append(record)
+                distributionStats.append(stats)
+
+                for province, province_series in df_y.groupby("ten_tinh")[col]:
+                    province_record, province_stats = build_subject_distribution(y, s, province_series, str(province))
+                    if province_record is None or province_stats is None:
+                        continue
+                    subjectProvinceDistributionCounts.append(compact_distribution_record(province_record))
+                    provinceDistributionStats.append(province_stats)
 
         # Combinations
         for c in COMBINATIONS:
             cid = c["id"]
             col_name = f"diem_khoi_{cid}"
             if col_name in df_y.columns:
-                series = df_y[col_name].dropna()
-                if len(series) == 0:
+                record, stats = build_combination_distribution(y, c, df_y[col_name])
+                if record is None or stats is None:
                     continue
-                bins = generate_bins(series, 0, 30, 0.25)
-                combinationDistributions.append({
-                    "year": y,
-                    "type": "combination",
-                    "key": cid,
-                    "name": c["name"],
-                    "scoreMin": 0,
-                    "scoreMax": 30,
-                    "binSize": 0.25,
-                    "bins": bins
-                })
-                
-                distributionStats.append({
-                    "year": y,
-                    "type": "combination",
-                    "key": cid,
-                    "name": c["name"],
-                    "candidateCount": int(len(series)),
-                    "mean": clean_float(series.mean()) or 0,
-                    "median": clean_float(series.median()) or 0,
-                    "std": clean_float(series.std()) or 0,
-                    "mad": clean_float(mad(series)) or 0,
-                    "mode": clean_float(series.mode().iloc[0] if not series.mode().empty else 0) or 0,
-                    "underFifteenCount": int((series < 15).sum()),
-                    "underFifteenRate": round(float((series < 15).mean() * 100), 1),
-                    "aboveTwentyFourCount": int((series >= 24).sum()),
-                    "aboveTwentyFourRate": round(float((series >= 24).mean() * 100), 1),
-                    "aboveTwentySevenCount": int((series >= 27).sum()),
-                    "aboveTwentySevenRate": round(float((series >= 27).mean() * 100), 1),
-                    "maxScoreCount": int((series == 30).sum()),
-                })
+                combinationDistributions.append(record)
+                distributionStats.append(stats)
 
                 thresholds = np.arange(0, 30.25, 0.25)
                 for province, province_series in df_y.groupby("ten_tinh")[col_name]:
-                    scores = province_series.dropna().to_numpy(dtype=float)
-                    if len(scores) == 0:
+                    province_name = str(province)
+                    province_record, province_stats = build_combination_distribution(y, c, province_series, province_name)
+                    if province_record is None or province_stats is None:
                         continue
+                    combinationProvinceDistributionCounts.append(compact_distribution_record(province_record))
+                    provinceDistributionStats.append(province_stats)
+
+                    scores = province_series.dropna().to_numpy(dtype=float)
                     scores.sort()
                     counts = len(scores) - np.searchsorted(scores, thresholds, side="left")
                     combinationProvinceThresholds.append({
                         "year": y,
-                        "province": str(province),
+                        "province": province_name,
                         "key": cid,
                         "name": c["name"],
                         "candidateCount": int(len(scores)),
@@ -494,9 +540,12 @@ def main():
         "trackRegionAnalysis": trackRegionAnalysis,
         "trackNationalComparison": trackNationalComparison,
         "subjectDistributions": subjectDistributions,
+        "subjectProvinceDistributionCounts": subjectProvinceDistributionCounts,
         "combinationDistributions": combinationDistributions,
+        "combinationProvinceDistributionCounts": combinationProvinceDistributionCounts,
         "combinationProvinceThresholds": combinationProvinceThresholds,
-        "distributionStats": distributionStats
+        "distributionStats": distributionStats,
+        "provinceDistributionStats": provinceDistributionStats
     }
     
     data_json = json.dumps(final_data, ensure_ascii=False, indent=2)
@@ -505,7 +554,7 @@ def main():
         lambda match: '"counts": [' + ', '.join(re.findall(r"\d+", match.group(1))) + ']',
         data_json,
     )
-    ts_content = f"const data = {data_json};\nexport default data;"
+    ts_content = f"/* eslint-disable */\n// @ts-nocheck\nconst data = {data_json};\nexport default data;"
     out_path.write_text(ts_content, encoding="utf-8")
 
     logging.info(f"Successfully generated {out_path}")

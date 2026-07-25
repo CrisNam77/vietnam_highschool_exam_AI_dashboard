@@ -121,6 +121,7 @@ export interface DistributionStats {
   type: DistributionKind;
   key: string;
   name: string;
+  province?: string;
   candidateCount: number;
   mean: number;
   median: number;
@@ -152,10 +153,22 @@ export interface DistributionRecord {
   type: DistributionKind;
   key: string;
   name: string;
+  province?: string;
   scoreMin: number;
   scoreMax: number;
   binSize: number;
   bins: DistributionBin[];
+}
+
+
+export interface ProvinceDistributionCounts {
+  year: number;
+  type: DistributionKind;
+  key: string;
+  name: string;
+  province: string;
+  candidateCount: number;
+  counts: number[];
 }
 
 export interface CombinationProvinceThresholds {
