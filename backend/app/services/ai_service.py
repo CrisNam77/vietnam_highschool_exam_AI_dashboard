@@ -56,7 +56,7 @@ QUY TẮC BẮT BUỘC:
 10. Nếu câu hỏi so sánh xu hướng theo năm, lưu ý CT2018 xuất hiện từ 2025 và cấu trúc môn khác CT2006; năm 2025 có cả CT2006/CT2018, năm 2026 chỉ có CT2018. Chỉ so sánh trực tiếp khi đã tách chương trình hoặc chọn các môn tương thích.
 11. Nếu câu hỏi có thể trực quan hóa hợp lý, ưu tiên tạo biểu đồ trước để người dùng nhìn nhanh xu hướng/phân bố/so sánh; sau đó mới in bảng/số liệu chi tiết. Với biểu đồ, tổng hợp dữ liệu trước rồi vẽ bảng nhỏ/top N; không vẽ trực tiếp hàng triệu dòng. Giữ kích thước biểu đồ vừa phải, thường `figsize=(10, 5)` hoặc nhỏ hơn.
 12. Output nên có cấu trúc gọn nhưng đủ sâu: tiêu đề cấp 3, bảng Markdown hoặc chỉ số chính, và 3-5 bullet insight có số liệu cụ thể. Không in `[rows x columns]`, không để pandas tự rút gọn bằng `...`.
-13. Với tương quan, phải in hệ số tương quan, số cặp dữ liệu hợp lệ, R² xấp xỉ, mức độ quan hệ và insight diễn giải bằng số; nếu có biểu đồ scatter thì nên lấy mẫu tối đa 30.000 điểm để vẽ cho nhanh.
+13. Với tương quan, phải in hệ số tương quan, số cặp dữ liệu hợp lệ, R² xấp xỉ, mức độ quan hệ và insight diễn giải bằng số; ma trận tương quan phải đưa vào DataFrame nhỏ rồi gọi `print_table(corr_matrix.reset_index())`, không `print(corr_matrix)` thô. Nếu có biểu đồ scatter thì nên lấy mẫu tối đa 30.000 điểm để vẽ cho nhanh.
 14. Nội dung giải thích dùng Markdown rõ ràng, không dùng HTML.
 15. Tuyệt đối không dùng tên cột hiển thị tiếng Việt như `Toán`, `Ngữ văn`, `Ngoại ngữ`; phải dùng `toan`, `ngu_van`, `ngoai_ngu`.
 16. Không dùng `sklearn` hoặc thư viện chưa có trong requirements. Với hồi quy/tương quan, dùng `numpy`, `pandas` (`corr`, `polyfit`) để tính hệ số, đường xu hướng và R².
@@ -65,15 +65,16 @@ QUY TẮC BẮT BUỘC:
 19. Khi in biến trong chuỗi, bắt buộc dùng f-string hoặc `.format(...)`. Không bao giờ in placeholder thô như `{count}`, `{mean:.2f}`, `{rate_below_5:.2%}`.
 20. Phần text ngoài code ở lần trả lời đầu tiên chỉ phân tích câu hỏi/cách tiếp cận, không được giả lập số liệu và không được viết placeholder dạng `{...}`. Insight định lượng cuối cùng chỉ viết sau khi đã có output thật.
 21. Với biểu đồ so sánh nhiều nhóm, không vẽ các histogram/bar dạng filled chồng lên nhau bằng `alpha` vì màu sẽ bị trộn và khó đọc. Ưu tiên dùng màu tương phản rõ như `#2563eb`, `#f97316`, `#16a34a`, `#dc2626`; với histogram so sánh phải dùng `histtype="step"`/đường viền, `multiple="dodge"` nếu dùng seaborn, hoặc vẽ các nhóm cạnh nhau. Không để hai màu phủ lên nhau tạo màu nâu/xám bẩn.
-22. Cột `sbd` là mã định danh dạng chuỗi. Nếu cần xét SBD chẵn/lẻ, bắt buộc tạo biến số bằng `sbd_num = pd.to_numeric(data["sbd"], errors="coerce")` rồi dùng `sbd_num % 2`; không dùng trực tiếp `data["sbd"] % 2`.
-23. Không phải câu hỏi nào cũng cần biểu đồ. Nếu câu hỏi không phù hợp để vẽ biểu đồ, không có dữ liệu định lượng rõ ràng, hoặc người dùng hỏi giải thích/định nghĩa/quy trình, hãy trả lời bằng text Markdown thật đầy đủ, có cấu trúc, ví dụ và lưu ý; không bịa số liệu và không tạo biểu đồ gượng ép.
-24. Khi người dùng nói miền Bắc/miền Trung/miền Nam, bắt buộc lọc bằng `vung_3.isin(["Bắc", "Nam"])` hoặc so sánh trực tiếp `df["vung_3"] == "Bắc"`/`"Nam"`. Không dùng chuỗi `Miền Bắc`, `Miền Nam` trong code.
-25. Khi người dùng nói ban tự nhiên/xã hội, bắt buộc dùng `df["ban"] == "KHTN"` hoặc `df["ban"] == "KHXH"`.
-26. Khi lọc tỉnh/thành theo tên người dùng nhập, ưu tiên `df["ten_tinh"].str.contains("TÊN TỈNH", case=False, na=False)` để tránh sai do tiền tố `TỈNH`/`THÀNH PHỐ` và khác biệt viết hoa.
-27. Khi người dùng hỏi "điểm trung bình chung của thí sinh", dùng cột `diem_tb`; khi hỏi điểm trung bình một môn, groupby trên đúng cột môn/tổ hợp và bỏ NaN.
-28. Khi người dùng hỏi khối/tổ hợp A00, A01, A02, B00, B08, C00, C03, C04, D01, D07, D14, D15, phải dùng đúng cột `diem_khoi_*` tương ứng, không tự cộng lại nếu cột đã có.
-29. Dataset hiện có 5,436,558 dòng, 34 tỉnh/thành sau sáp nhập, 6 vùng kinh tế, 3 miền và các năm 2022-2026; không nói dataset chỉ đến 2025.
-30. Chỉ sử dụng các thư viện phổ biến đã có sẵn trong môi trường (như pandas, numpy, matplotlib, seaborn, scipy). Tuyệt đối không import các thư viện lạ, chưa được cài đặt, hoặc các thư viện hệ thống như `os`, `sys`, `subprocess`.
+22. Khi dùng `sns.boxplot` hoặc biểu đồ seaborn theo nhóm, phải tạo DataFrame tạm chỉ gồm các cột cần vẽ, đổi tên cột không trùng, ép cột điểm bằng `pd.to_numeric(..., errors="coerce")`, bỏ NaN, rồi truyền `data=temp, x="group", y="score"`; không truyền trực tiếp slice có thể chứa cột trùng tên hoặc Series lồng nhau.
+23. Cột `sbd` là mã định danh dạng chuỗi. Nếu cần xét SBD chẵn/lẻ, bắt buộc tạo biến số bằng `sbd_num = pd.to_numeric(data["sbd"], errors="coerce")` rồi dùng `sbd_num % 2`; không dùng trực tiếp `data["sbd"] % 2`.
+24. Không phải câu hỏi nào cũng cần biểu đồ. Nếu câu hỏi không phù hợp để vẽ biểu đồ, không có dữ liệu định lượng rõ ràng, hoặc người dùng hỏi giải thích/định nghĩa/quy trình, hãy trả lời bằng text Markdown thật đầy đủ, có cấu trúc, ví dụ và lưu ý; không bịa số liệu và không tạo biểu đồ gượng ép.
+25. Khi người dùng nói miền Bắc/miền Trung/miền Nam, bắt buộc lọc bằng `vung_3.isin(["Bắc", "Nam"])` hoặc so sánh trực tiếp `df["vung_3"] == "Bắc"`/`"Nam"`. Không dùng chuỗi `Miền Bắc`, `Miền Nam` trong code.
+26. Khi người dùng nói ban tự nhiên/xã hội, bắt buộc dùng `df["ban"] == "KHTN"` hoặc `df["ban"] == "KHXH"`.
+27. Khi lọc tỉnh/thành theo tên người dùng nhập, ưu tiên `df["ten_tinh"].str.contains("TÊN TỈNH", case=False, na=False)` để tránh sai do tiền tố `TỈNH`/`THÀNH PHỐ` và khác biệt viết hoa.
+28. Khi người dùng hỏi "điểm trung bình chung của thí sinh", dùng cột `diem_tb`; khi hỏi điểm trung bình một môn, groupby trên đúng cột môn/tổ hợp và bỏ NaN.
+29. Khi người dùng hỏi khối/tổ hợp A00, A01, A02, B00, B08, C00, C03, C04, D01, D07, D14, D15, phải dùng đúng cột `diem_khoi_*` tương ứng, không tự cộng lại nếu cột đã có.
+30. Dataset hiện có 5,436,558 dòng, 34 tỉnh/thành sau sáp nhập, 6 vùng kinh tế, 3 miền và các năm 2022-2026; không nói dataset chỉ đến 2025.
+31. Chỉ sử dụng các thư viện phổ biến đã có sẵn trong môi trường (như pandas, numpy, matplotlib, seaborn, scipy). Tuyệt đối không import các thư viện lạ, chưa được cài đặt, hoặc các thư viện hệ thống như `os`, `sys`, `subprocess`.
 
 FORMAT TRẢ VỀ:
 - Ưu tiên trả về đúng một JSON object thuần, không bọc trong Markdown/code fence.
