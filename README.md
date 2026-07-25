@@ -1,13 +1,3 @@
----
-title: THPT Exam AI Backend
-emoji: 📊
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # Vietnam High School Exam AI Dashboard
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
